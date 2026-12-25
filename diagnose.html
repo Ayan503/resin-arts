@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Site check</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:16px;background:#fbf6ef;color:#2d1f14;line-height:1.45}
+  h1{font-size:20px;margin:0 0 4px}
+  p{margin:0 0 12px;color:#6b5748;font-size:14px}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 18px;background:#c06c2d;color:#fff;cursor:pointer;margin:0 8px 10px 0}
+  button.alt{background:#4a3226}
+  pre{background:#fff;border:1px solid #eadccd;border-radius:12px;padding:14px;font-size:13px;white-space:pre-wrap;word-break:break-word;margin:0 0 14px}
+  .box{background:#fff;border:1px solid #eadccd;border-radius:12px;padding:14px;margin-bottom:14px}
+  input{font:inherit;padding:10px 12px;border:1.5px solid #e0d0c0;border-radius:10px;width:100%;max-width:320px;box-sizing:border-box;margin:0 0 8px;display:block}
+</style>
+</head>
+<body>
+<h1>Site check</h1>
+<p>This page tests the shop and admin login and writes a short report. Press <b>Copy report</b>, then paste it in the chat (or take a screenshot). It does not change anything. You can delete this file afterwards.</p>
+<button id="runBtn">Run check again</button><button class="alt" id="copyBtn">Copy report</button>
+<pre id="out">Running…</pre>
+
+<div class="box">
+  <b>Optional: test the admin login</b>
+  <p style="margin:6px 0 10px">Type the ID and password you use. Nothing is sent anywhere — it is only compared with the saved value in your browser.</p>
+  <input id="tId" placeholder="Admin ID" autocomplete="off" autocapitalize="off">
+  <input id="tPw" type="password" placeholder="Admin password" autocomplete="off">
+  <button id="tBtn">Test login</button>
+  <pre id="tOut" style="margin:8px 0 0;display:none"></pre>
+</div>
+
+<script src="js/supabase.js"></script>
+<script>
+'use strict';
+const out = document.getElementById('out');
+const lines = [];
+const log = (s = '') => { lines.push(s); out.textContent = lines.join('\n'); };
+const FILES = ['js/supabase.js', 'js/shell.js', 'js/main.js', 'js/auth.js', 'css/style.css', 'admin/index.html', 'admin/js/admin.js', 'admin/js/admin-community.js', 'manifest.json'];
+const loadImg = (src) => new Promise(r => { const i = new Image(); const t = setTimeout(() => r('timeout'), 12000); i.onload = () => { clearTimeout(t); r('ok'); }; i.onerror = () => { clearTimeout(t); r('FAIL'); }; i.src = src; });
+
+async function run() {
+  lines.length = 0; log('Running…');
+  lines.length = 0;
+  log('SITE CHECK  ' + new Date().toString());
+  log('Page: ' + location.href);
+  log('Browser: ' + navigator.userAgent.slice(0, 110));
+  log('Secure page (https): ' + (window.isSecureContext ? 'yes' : 'NO'));
+  log('');
+
+  log('1) FILES ON THE SITE');
+  for (const f of FILES) {
+    try {
+      const r = await fetch(f + '?check=' + Date.now(), { cache: 'no-store' });
+      const t = r.ok ? await r.text() : '';
+      log('  ' + (r.ok ? 'OK  ' : 'MISSING ' + r.status + ' ') + f + (r.ok ? '  (' + t.length + ' chars)' : ''));
+    } catch (e) { log('  ERROR ' + f + ' — ' + e.message); }
+  }
+  log('');
+
+  log('2) PRODUCT PICTURES');
+  let prods = [];
+  try {
+    if (typeof sb !== 'function') throw new Error('js/supabase.js did not load');
+    prods = await sb('products?select=id,name,image&order=id.asc&limit=500');
+    log('  Products in database: ' + prods.length);
+  } catch (e) { log('  Could not load products: ' + String(e.message).slice(0, 200)); }
+  const kinds = { data: 0, path: 0, url: 0, empty: 0 };
+  const bad = [];
+  let tested = 0;
+  for (const p of prods) {
+    const v = String(p.image || '');
+    if (!v) { kinds.empty++; continue; }
+    if (/^data:/i.test(v)) { kinds.data++; continue; }
+    if (/^https?:/i.test(v)) kinds.url++; else kinds.path++;
+    tested++;
+    const encoded = /^https?:/i.test(v) ? v : encodeURI(v);
+    let res = await loadImg(encoded);
+    let how = 'encoded';
+    if (res !== 'ok' && encoded !== v) { const raw = await loadImg(v); if (raw === 'ok') { res = 'ok'; how = 'only works as typed (not encoded)'; } }
+    if (res !== 'ok' || how !== 'encoded') bad.push('  #' + p.id + ' ' + p.name + '\n      saved value: "' + v.slice(0, 90) + '"\n      result: ' + (res === 'ok' ? how : res));
+  }
+  log('  Saved as photo inside database: ' + kinds.data + '   as file path: ' + kinds.path + '   as web link: ' + kinds.url + '   empty: ' + kinds.empty);
+  log('  File/link pictures tested: ' + tested + '   problems: ' + bad.length);
+  bad.slice(0, 12).forEach(b => log(b));
+  if (bad.length > 12) log('  … and ' + (bad.length - 12) + ' more');
+  log('');
+
+  log('3) ADMIN LOGIN DATA');
+  try {
+    const rows = await sb('admin_settings?select=key,value&key=in.(admin_id,admin_password)');
+    const m = {}; rows.forEach(r => m[r.key] = r.value);
+    log('  admin_id saved: ' + ('admin_id' in m ? 'yes (' + String(m.admin_id).length + ' characters)' : 'NO (the site then uses the default "admin")'));
+    const pw = m.admin_password;
+    log('  admin_password saved: ' + (pw == null ? 'NO (the site then uses the default password)' : /^pbkdf2\$/.test(pw) ? 'yes, protected (hashed)' : 'yes, plain text (will be protected at next login)'));
+  } catch (e) { log('  Could not read admin settings: ' + String(e.message).slice(0, 200)); }
+  log('');
+
+  log('4) OTHER TABLES');
+  for (const t of ['coupons', 'site_events', 'notifications', 'game_prizes']) {
+    try { const r = await sb(t + '?select=*&limit=1'); log('  OK       ' + t); }
+    catch (e) { log('  PROBLEM  ' + t + ' — ' + String(e.message).slice(0, 110)); }
+  }
+  log('');
+  log('END OF REPORT');
+}
+
+async function pbkdf(pass, id) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('resin-aura-admin:' + id), iterations: 100000 }, key, 256);
+  return 'pbkdf2$100000$' + [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+document.getElementById('tBtn').onclick = async () => {
+  const o = document.getElementById('tOut'); o.style.display = 'block'; o.textContent = 'Checking…';
+  try {
+    const id = document.getElementById('tId').value.trim(), pw = document.getElementById('tPw').value;
+    const rows = await sb('admin_settings?select=key,value&key=in.(admin_id,admin_password)');
+    const m = {}; rows.forEach(r => m[r.key] = r.value);
+    const sid = m.admin_id || 'admin', spw = m.admin_password || 'resign123';
+    const idOk = id === sid;
+    const pwOk = /^pbkdf2\$/.test(spw) ? (await pbkdf(pw, sid)) === spw : pw === spw;
+    o.textContent = 'ID: ' + (idOk ? 'matches' : 'DOES NOT MATCH' + (id.toLowerCase() === String(sid).toLowerCase() ? ' (only capital/small letters differ)' : '')) + '\nPassword: ' + (pwOk ? 'matches' : 'DOES NOT MATCH') + '\n=> ' + (idOk && pwOk ? 'Login should work.' : 'Login will be refused.');
+  } catch (e) { o.textContent = 'Could not test: ' + e.message; }
+};
+document.getElementById('runBtn').onclick = run;
+document.getElementById('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(out.textContent); document.getElementById('copyBtn').textContent = 'Copied ✓'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.getElementById('copyBtn').textContent = 'Press Ctrl+C now'; }
+  setTimeout(() => document.getElementById('copyBtn').textContent = 'Copy report', 2500);
+};
+run();
+</script>
+</body>
+</html>
