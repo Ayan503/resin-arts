@@ -1,69 +1,151 @@
 // ═══════════════════════════════════════════
-// AUTH.JS — Login, Register, Session
+// AUTH.JS — Login, Register, Logout (shared by every page)
 // ═══════════════════════════════════════════
 'use strict';
 
-function handleUserBtn() {
-  const s = getSession();
-  if (s) { openTracking(); }
-  else   { switchTab('login'); document.getElementById('authModal').classList.add('show'); document.getElementById('overlay').classList.add('show'); }
+/* ── password hashing (PBKDF2). Old plain-text accounts keep working and are upgraded on next login ── */
+async function hashPassword(pass, email) {
+  if (!(window.crypto && crypto.subtle)) return null;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const salt = enc.encode('resin-aura:' + String(email).trim().toLowerCase());
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return 'pbkdf2$100000$' + [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// → { ok, upgrade, insecure }
+async function checkPassword(user, pass) {
+  const stored = user.password || '';
+  if (stored.startsWith('pbkdf2$')) {
+    const h = await hashPassword(pass, user.email);
+    if (h === null) return { ok: false, insecure: true };
+    return { ok: h === stored };
+  }
+  return { ok: stored === pass, upgrade: stored === pass };
+}
+
+/* shrink an existing (possibly huge) avatar data-URI */
+function shrinkDataUrl(src, max = 160, q = 0.78) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
+/* ── modal open / close ── */
+function openAuth(tab = 'login') {
+  closeMobileMenu && closeMobileMenu();
+  switchTab(tab);
+  $id('authModal').classList.add('show');
+  $id('overlay')?.classList.add('show');
+  setTimeout(() => $id(tab === 'login' ? 'lE' : 'rN')?.focus(), 120);
 }
 function closeAuth() {
-  document.getElementById('authModal').classList.remove('show');
-  document.getElementById('overlay').classList.remove('show');
+  $id('authModal')?.classList.remove('show');
+  if (!document.querySelector('.modal-overlay.show, .drawer.show')) $id('overlay')?.classList.remove('show');
+}
+function authError(msg) {
+  const el = $id('authErr'); if (!el) return;
+  el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none';
+}
+function togglePw(id, btn) {
+  const i = $id(id); if (!i) return;
+  const show = i.type === 'password'; i.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁'; btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
 }
 
 function switchTab(tab) {
-  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
-  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
-  document.getElementById('authContent').innerHTML = tab==='login' ? `
-    <div class="form-group"><label>Email</label><input type="email" id="lE" placeholder="your@email.com" autocomplete="email"></div>
-    <div class="form-group"><label>Password</label><input type="password" id="lP" placeholder="Password" autocomplete="current-password"></div>
-    <button class="btn-place-order" onclick="doLogin()" style="width:100%;margin-top:4px">Login</button>
-    <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted)">Don't have an account? <button onclick="switchTab('register')" style="background:none;border:none;color:var(--amber);cursor:pointer;font-weight:600;font-family:'DM Sans',sans-serif">Register</button></p>` : `
-    <div class="form-group"><label>Full Name</label><input type="text" id="rN" placeholder="Your name"></div>
-    <div class="form-group"><label>Email</label><input type="email" id="rE" placeholder="your@email.com"></div>
-    <div class="form-group"><label>Phone Number</label><input type="tel" id="rPh" placeholder="10-digit number"></div>
-    <div class="form-group"><label>Password</label><input type="password" id="rP" placeholder="Min 6 characters"></div>
-    <button class="btn-place-order" onclick="doRegister()" style="width:100%;margin-top:4px">Create Account</button>
-    <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted)">Already registered? <button onclick="switchTab('login')" style="background:none;border:none;color:var(--amber);cursor:pointer;font-weight:600;font-family:'DM Sans',sans-serif">Login</button></p>`;
+  $id('tabLogin').classList.toggle('active', tab === 'login');
+  $id('tabRegister').classList.toggle('active', tab === 'register');
+  const pw = (id, ph, ac) => `<div class="pw-wrap"><input type="password" id="${id}" placeholder="${ph}" autocomplete="${ac}"><button type="button" class="pw-toggle" onclick="togglePw('${id}',this)" aria-label="Show password">👁</button></div>`;
+  $id('authContent').innerHTML = tab === 'login' ? `
+    <div class="form-group"><label for="lE">Email</label><input type="email" id="lE" placeholder="your@email.com" autocomplete="email" inputmode="email"></div>
+    <div class="form-group"><label for="lP">Password</label>${pw('lP', 'Your password', 'current-password')}</div>
+    <div class="form-error" id="authErr" role="alert"></div>
+    <button class="btn-primary-block" id="authBtn" onclick="doLogin()">Login</button>
+    <p class="auth-switch">New here? <button onclick="switchTab('register')">Create an account</button></p>` : `
+    <div class="form-group"><label for="rN">Full name</label><input type="text" id="rN" placeholder="Your name" autocomplete="name"></div>
+    <div class="form-group"><label for="rE">Email</label><input type="email" id="rE" placeholder="your@email.com" autocomplete="email" inputmode="email"></div>
+    <div class="form-group"><label for="rPh">Mobile number</label><input type="tel" id="rPh" placeholder="10-digit mobile number" autocomplete="tel" inputmode="numeric"></div>
+    <div class="form-group"><label for="rP">Password</label>${pw('rP', 'At least 6 characters', 'new-password')}</div>
+    <div class="form-error" id="authErr" role="alert"></div>
+    <button class="btn-primary-block" id="authBtn" onclick="doRegister()">Create account</button>
+    <p class="auth-switch">Already registered? <button onclick="switchTab('login')">Login</button></p>`;
+  $id('authContent').querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => {
+    if (e.key === 'Enter') (tab === 'login' ? doLogin() : doRegister());
+  }));
 }
 
+function authBusy(on, label) { const b = $id('authBtn'); if (!b) return; b.disabled = on; if (label) b.textContent = on ? 'Please wait…' : label; }
+
 async function doLogin() {
-  const email = document.getElementById('lE')?.value.trim();
-  const pass  = document.getElementById('lP')?.value;
-  if (!email||!pass) { alert('Please fill all fields.'); return; }
+  const email = $id('lE')?.value.trim().toLowerCase();
+  const pass = $id('lP')?.value;
+  authError('');
+  if (!email || !pass) return authError('Please enter your email and password.');
+  if (!validEmail(email)) return authError('That email address doesn’t look right.');
+  authBusy(true, 'Login');
   try {
     const user = await DB.findUser(email);
-    if (!user||user.password!==pass) { alert('Invalid email or password.'); return; }
-    saveSession({ name:user.name, email:user.email, phone:user.phone, avatar:user.avatar||'' });
-    updateUserBtn();
-    closeAuth();
-    showToast('Welcome back, ' + user.name + '! 👋');
-  } catch(e) { alert('Login failed. Please try again.'); }
+    if (!user) { authBusy(false, 'Login'); return authError('No account with this email. Create one first?'); }
+    const chk = await checkPassword(user, pass);
+    if (chk.insecure) { authBusy(false, 'Login'); return authError('Please open the site with https:// to login.'); }
+    if (!chk.ok) { authBusy(false, 'Login'); return authError('Wrong password. Please try again.'); }
+    let avatar = user.avatar || '';
+    const patch = {};
+    if (chk.upgrade) { const h = await hashPassword(pass, user.email); if (h) patch.password = h; }
+    if (avatar.length > 40000) { avatar = await shrinkDataUrl(avatar); patch.avatar = avatar; }
+    if (Object.keys(patch).length) DB.updateUser(user.email, patch).catch(() => {});
+    saveSession({ name: user.name, email: user.email, phone: user.phone || '', avatar });
+    afterAuth('Welcome back, ' + (user.name || '').split(' ')[0] + '! 👋');
+  } catch (e) {
+    console.error(e); authBusy(false, 'Login'); authError('Could not login right now. Check your internet and try again.');
+  }
 }
 
 async function doRegister() {
-  const name  = document.getElementById('rN')?.value.trim();
-  const email = document.getElementById('rE')?.value.trim();
-  const phone = document.getElementById('rPh')?.value.trim();
-  const pass  = document.getElementById('rP')?.value;
-  if (!name||!email||!phone||!pass) { alert('Please fill all fields.'); return; }
-  if (!/^[0-9]{10}$/.test(phone)) { alert('Enter a valid 10-digit phone number.'); return; }
-  if (pass.length<6) { alert('Password must be at least 6 characters.'); return; }
+  const name = $id('rN')?.value.trim();
+  const email = $id('rE')?.value.trim().toLowerCase();
+  const phone = normPhone($id('rPh')?.value);
+  const pass = $id('rP')?.value;
+  authError('');
+  if (!name || !email || !phone || !pass) return authError('Please fill in every field.');
+  if (!validEmail(email)) return authError('That email address doesn’t look right.');
+  if (!validPhone(phone)) return authError('Enter a valid 10-digit mobile number.');
+  if (pass.length < 6) return authError('Password must be at least 6 characters.');
+  authBusy(true, 'Create account');
   try {
-    const ex = await DB.findUser(email);
-    if (ex) { alert('Email already registered. Please login.'); return; }
-    await DB.addUser({ name, email, phone, password: pass });
+    if (await DB.findUser(email)) { authBusy(false, 'Create account'); return authError('This email is already registered — please login.'); }
+    const stored = (await hashPassword(pass, email)) || pass;
+    await DB.addUser({ name, email, phone, password: stored });
     saveSession({ name, email, phone, avatar: '' });
-    updateUserBtn();
-    closeAuth();
-    showToast('Welcome, ' + name + '! 🎉');
-  } catch(e) { alert('Registration failed. Please try again.'); }
+    afterAuth('Welcome, ' + name.split(' ')[0] + '! 🎉');
+  } catch (e) {
+    console.error(e); authBusy(false, 'Create account'); authError('Registration failed. Please try again.');
+  }
 }
 
-function updateUserBtn() {
-  const s = getSession();
-  const btn = document.getElementById('userBtn');
-  if (btn) btn.textContent = s ? '👤 ' + s.name.split(' ')[0] : 'Login';
+function afterAuth(msg) {
+  closeAuth();
+  updateUserBtn();
+  showToast(msg);
+  if (typeof startNotifPolling === 'function') startNotifPolling();
+  window.dispatchEvent(new CustomEvent('auth:change'));
+}
+
+function doLogout() {
+  closeMobileMenu && closeMobileMenu();
+  $id('userMenu')?.classList.remove('open');
+  closeAll();
+  saveSession(null);
+  applyUnread(0);
+  updateUserBtn();
+  showToast('Logged out');
+  window.dispatchEvent(new CustomEvent('auth:change'));
 }

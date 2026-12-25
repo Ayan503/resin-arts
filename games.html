@@ -2,28 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Resin Games — Resin Aura By Priya</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resin Games — Win Discounts | Resin Aura By Priya Chakraborty</title>
+<meta name="description" content="Play free daily games — Spin &amp; Win, Scratch Card, Resin Catch, Quiz and Color Mix — and win discount codes on handmade resin art by Priya Chakraborty, Kolkata.">
+<link rel="canonical" href="https://ayan503.github.io/resin-arts/games.html">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234a3226'/%3E%3Cpath d='M32 10 50 32 32 54 14 32z' fill='%23e6a074'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Resin Games — play daily, win discounts">
+<meta property="og:description" content="Spin, scratch and play to win discount codes on handmade resin art.">
+<meta property="og:image" content="https://ayan503.github.io/resin-arts/uploads/Ocean%20frame.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <style>
-body{padding-top:0!important;background:#0f0a1a;overflow-x:hidden;}
-header{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:100%!important;background:rgba(15,10,26,.95)!important;border-bottom:1px solid rgba(255,255,255,.08);}
-.logo{color:var(--cream)!important;}
+body{background:#0f0a1a;}
 
 /* ── LAYOUT ── */
-.games-page{max-width:480px;margin:0 auto;}
+.games-page{max-width:520px;margin:0 auto;background:#0f0a1a;min-height:calc(100dvh - var(--header-h));box-shadow:0 0 0 1px rgba(255,255,255,.04);}
 .games-hero{background:linear-gradient(135deg,#1a0a2e,#3d1a5c,#c06030);padding:20px 20px 0;text-align:center;position:relative;overflow:hidden;}
 .games-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
 .games-hero h2{font-family:'Playfair Display',serif;font-size:24px;color:#fff;margin-bottom:4px;position:relative;}
 .games-hero p{font-size:12px;color:rgba(255,255,255,.65);margin-bottom:16px;position:relative;}
 
 /* ── TABS ── */
-.game-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:relative;}
+.game-tabs{display:flex;gap:0;margin:0 -20px;overflow-x:auto;scrollbar-width:none;position:relative;}
 .game-tabs::-webkit-scrollbar{display:none;}
-.game-tab{flex:0 0 auto;padding:10px 14px;background:rgba(0,0,0,.25);border:none;color:rgba(255,255,255,.5);font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;}
+.game-tab{flex:1 0 auto;padding:10px 14px;background:rgba(0,0,0,.25);border:none;color:rgba(255,255,255,.5);font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;text-align:center;white-space:nowrap;border-bottom:3px solid transparent;}
+.game-tab:focus-visible,.btn-play:focus-visible,.quiz-option:focus-visible{outline:2px solid var(--amber-light);outline-offset:2px;}
 .game-tab.active{color:#fff;font-weight:700;border-bottom-color:var(--amber);background:rgba(255,255,255,.08);}
 .game-tab .ti{display:block;font-size:18px;margin-bottom:2px;}
 .game-section{display:none;min-height:70vh;}
+.quiz-wrap,.colormix-wrap{position:relative;min-height:600px;}
 .game-section.active{display:block;}
 
 /* ── COMMON GAME UI ── */
@@ -32,12 +44,14 @@ canvas{display:block;width:100%;touch-action:none;}
 .game-hud{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);}
 .hud-val{color:#fff;font-size:18px;font-weight:700;font-family:'Playfair Display',serif;}
 .hud-label{color:rgba(255,255,255,.45);font-size:9px;letter-spacing:.5px;text-transform:uppercase;}
-.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,5,20,.92);z-index:20;padding:24px;text-align:center;}
+.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f0a1a;z-index:20;padding:24px;text-align:center;overflow-y:auto;}
 .game-overlay h3{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:8px;}
 .game-overlay p{color:rgba(255,255,255,.6);font-size:13px;margin-bottom:4px;line-height:1.5;}
 .score-big{font-size:52px;font-weight:700;font-family:'Playfair Display',serif;color:var(--amber);line-height:1;}
 .btn-play{background:linear-gradient(135deg,var(--amber),#e07020);color:#fff;border:none;border-radius:24px;padding:13px 36px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:16px;box-shadow:0 4px 20px rgba(192,96,48,.4);transition:transform .15s;}
 .btn-play:hover{transform:scale(1.04);}
+.btn-play{text-decoration:none;display:inline-block;}
+.btn-play:disabled{opacity:.5;cursor:not-allowed;transform:none;}
 .btn-play.secondary{background:rgba(255,255,255,.12);box-shadow:none;margin-top:8px;}
 
 /* ── LEADERBOARD ── */
@@ -53,19 +67,19 @@ canvas{display:block;width:100%;touch-action:none;}
 ══════════════════════════ */
 .spin-wrap{background:linear-gradient(160deg,#1a0a2e,#2d1060,#1a0a2e);padding:20px 16px;text-align:center;min-height:65vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
 .spin-wheel-outer{position:relative;width:280px;height:280px;margin:0 auto;}
-#spinCanvas{border-radius:50%;box-shadow:0 0 40px rgba(192,96,48,.5),0 0 0 4px rgba(255,255,255,.1);}
+#spinCanvas{width:280px;height:280px;border-radius:50%;box-shadow:0 0 40px rgba(192,96,48,.5),0 0 0 4px rgba(255,255,255,.1);}
 .spin-pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:28px solid var(--amber);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:5;}
 .spin-btn-wrap{margin-top:8px;}
 #spinBtn{background:linear-gradient(135deg,var(--amber),#e07020);color:#fff;border:none;border-radius:24px;padding:14px 48px;font-size:16px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 4px 24px rgba(192,96,48,.5);transition:all .2s;}
 #spinBtn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
 .spin-daily-note{font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;}
-.prize-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
-.prize-box{background:linear-gradient(135deg,#2d1060,#1a0a2e);border-radius:24px;padding:32px 24px;text-align:center;max-width:320px;width:100%;border:1px solid rgba(255,255,255,.1);animation:popIn .4s ease;}
+.prize-overlay{background:rgba(5,2,12,.88);z-index:500;}
+.prize-box{background:linear-gradient(135deg,#2d1060,#1a0a2e);border-radius:24px;padding:32px 24px;text-align:center;max-width:340px;width:100%;border:1px solid rgba(255,255,255,.1);animation:popIn .4s ease;max-height:92dvh;overflow-y:auto;}
 @keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 .prize-emoji{font-size:64px;display:block;margin-bottom:12px;}
 .prize-box h3{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:8px;}
 .prize-box p{color:rgba(255,255,255,.65);font-size:13px;}
-.coupon-code{background:rgba(255,255,255,.08);border:2px dashed var(--amber);border-radius:12px;padding:12px 20px;font-size:20px;font-weight:700;color:var(--amber);letter-spacing:3px;margin:16px 0;font-family:monospace;}
+.coupon-code{background:rgba(255,255,255,.08);border:2px dashed var(--amber-light);border-radius:12px;padding:12px 16px;font-size:20px;font-weight:700;color:var(--amber-light);letter-spacing:2px;margin:16px 0;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;}
 .btn-copy{background:var(--amber);color:#fff;border:none;border-radius:20px;padding:10px 24px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;}
 
 /* ══════════════════════════
@@ -125,7 +139,7 @@ canvas{display:block;width:100%;touch-action:none;}
 .quiz-qnum{font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
 .quiz-question{font-family:'Playfair Display',serif;font-size:18px;color:#fff;line-height:1.5;margin-bottom:20px;min-height:60px;}
 .quiz-options{display:flex;flex-direction:column;gap:10px;}
-.quiz-option{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;font-size:14px;color:rgba(255,255,255,.85);cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.quiz-option{width:100%;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;font-size:14px;color:rgba(255,255,255,.85);cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:all .2s;}
 .quiz-option:hover{background:rgba(255,255,255,.1);border-color:var(--amber);}
 .quiz-option.correct{background:rgba(46,204,113,.2);border-color:#2ecc71;color:#2ecc71;}
 .quiz-option.wrong{background:rgba(231,76,60,.15);border-color:#e74c3c;color:#e74c3c;}
@@ -142,49 +156,61 @@ canvas{display:block;width:100%;touch-action:none;}
 ══════════════════════════ */
 #catchGame{background:linear-gradient(160deg,#0a0a1a,#1a0f2e,#0a0a1a);}
 .catch-hud{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(0,0,0,.4);}
+/* rewards bar + small extras */
+.rewards-bar{background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.06);padding:12px 16px;}
+.rewards-bar h4{font-size:12px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed rgba(255,255,255,.1);}
+.rw:first-of-type{border-top:none;}
+.rw-main{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.rw-main b{color:#fff;font-size:13px;}
+.rw-main code{color:var(--amber-light);font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;overflow-wrap:anywhere;}
+.rw-main span{color:rgba(255,255,255,.45);font-size:11px;}
+.rw-btns{display:flex;gap:6px;flex-shrink:0;}
+.rw-btn{background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:14px;padding:7px 12px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;text-decoration:none;}
+.rw-btn.use{background:var(--amber);}
+.rw-more{background:none;border:none;color:var(--amber-light);font-size:12px;font-weight:600;padding:6px 0 0;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.games-foot{padding:18px 16px 28px;text-align:center;font-size:12px;color:rgba(255,255,255,.4);}
+.games-foot a{color:var(--amber-light);font-weight:600;}
+#spinBtn:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+@media (max-width:440px){.game-tab{flex:1 1 0;padding:10px 2px;}}
+@media (max-width:360px){.spin-wrap{padding:16px 8px;}.game-tab{padding:10px 10px;}}
+
 </style>
 </head>
-<body>
-<header>
-  <div class="header-inner">
-    <a class="logo" href="index.html">Resin <span>Aura By Priya Chakraborty</span></a>
-    <div class="header-actions">
-      <button class="btn-icon" onclick="window.location.href='index.html'">🛍</button>
-      <a class="community-nav-link" href="community.html">🌸</a>
-    </div>
-  </div>
-</header>
+<body data-page="games">
+<!-- (header, menu, login and notifications come from js/shell.js) -->
 
-<div class="games-page">
+<main class="games-page">
   <div class="games-hero">
-    <h2>🎮 Resin Games</h2>
-    <p>Play daily, win discounts & discover our products!</p>
-    <div class="game-tabs" id="gameTabs">
-      <button class="game-tab active" onclick="switchGame('spin',this)"><span class="ti">🎯</span>Spin</button>
-      <button class="game-tab" onclick="switchGame('scratch',this)"><span class="ti">🎰</span>Scratch</button>
-      <button class="game-tab" onclick="switchGame('catch',this)"><span class="ti">🪣</span>Catch</button>
-      <button class="game-tab" onclick="switchGame('quiz',this)"><span class="ti">🔤</span>Quiz</button>
-      <button class="game-tab" onclick="switchGame('colormix',this)"><span class="ti">🎨</span>Color</button>
+    <h1 style="font-family:'Playfair Display',serif;font-size:24px;color:#fff;margin-bottom:4px;position:relative">🎮 Resin Games</h1>
+    <p>Play daily, win discounts &amp; discover our products!</p>
+    <div class="game-tabs" id="gameTabs" role="tablist" aria-label="Games">
+      <button class="game-tab active" role="tab" aria-selected="true"  data-game="spin"     onclick="switchGame('spin',this)"><span class="ti">🎯</span>Spin</button>
+      <button class="game-tab"        role="tab" aria-selected="false" data-game="scratch"  onclick="switchGame('scratch',this)"><span class="ti">🎰</span>Scratch</button>
+      <button class="game-tab"        role="tab" aria-selected="false" data-game="catch"    onclick="switchGame('catch',this)"><span class="ti">🪣</span>Catch</button>
+      <button class="game-tab"        role="tab" aria-selected="false" data-game="quiz"     onclick="switchGame('quiz',this)"><span class="ti">🔤</span>Quiz</button>
+      <button class="game-tab"        role="tab" aria-selected="false" data-game="colormix" onclick="switchGame('colormix',this)"><span class="ti">🎨</span>Color</button>
     </div>
   </div>
+
+  <div class="rewards-bar" id="rewardsBar" style="display:none"></div>
 
   <!-- ══ SPIN & WIN ══ -->
-  <div class="game-section active" id="spinSection">
+  <section class="game-section active" id="spinSection" aria-label="Spin and win">
     <div class="spin-wrap">
       <div class="spin-wheel-outer">
         <div class="spin-pointer"></div>
-        <canvas id="spinCanvas" width="280" height="280"></canvas>
+        <canvas id="spinCanvas" aria-label="Prize wheel"></canvas>
       </div>
       <div class="spin-btn-wrap">
         <button id="spinBtn" onclick="doSpin()">🎯 SPIN!</button>
         <div class="spin-daily-note" id="spinNote">You get 1 free spin per day ✨</div>
       </div>
     </div>
-    <div class="lb-strip" id="spinLB"></div>
-  </div>
+  </section>
 
   <!-- ══ SCRATCH CARD ══ -->
-  <div class="game-section" id="scratchSection">
+  <section class="game-section" id="scratchSection" aria-label="Scratch card">
     <div class="scratch-wrap">
       <h3>🎰 Daily Scratch Card</h3>
       <p>Scratch to reveal your prize!</p>
@@ -193,16 +219,15 @@ canvas{display:block;width:100%;touch-action:none;}
           <div class="scratch-prize-text" id="scratchPrizeText">?</div>
           <div class="scratch-prize-sub" id="scratchPrizeSub">Scratch to reveal</div>
         </div>
-        <canvas id="scratchCanvas" width="280" height="180"></canvas>
+        <canvas id="scratchCanvas" width="280" height="180" style="width:100%;height:100%"></canvas>
       </div>
       <div class="scratch-status" id="scratchStatus">Scratch the card above! 👆</div>
       <div id="scratchDailyMsg"></div>
     </div>
-    <div class="lb-strip" id="scratchLB"></div>
-  </div>
+  </section>
 
   <!-- ══ RESIN CATCH ══ -->
-  <div class="game-section" id="catchSection">
+  <section class="game-section" id="catchSection" aria-label="Resin catch">
     <div id="catchGame" style="position:relative">
       <div class="catch-hud">
         <div><div class="hud-val" id="cScore">0</div><div class="hud-label">Score</div></div>
@@ -213,16 +238,16 @@ canvas{display:block;width:100%;touch-action:none;}
       <div class="game-overlay" id="catchOverlay">
         <div style="font-size:56px;margin-bottom:12px">🪣</div>
         <h3>Resin Catch!</h3>
-        <p>Drag/slide your basket to catch falling resin drops!</p>
-        <p style="font-size:11px;opacity:.5;margin-top:4px">💎 Gem = 3pts | 🫙 Jar = 1pt | 💀 Don't drop them!</p>
+        <p>Drag or slide your basket to catch the falling resin pieces. On a keyboard use ← →.</p>
+        <p style="font-size:11px;opacity:.6;margin-top:4px">💎 3 pts · 🌸 2 pts · 🫙 1 pt · 💀 avoid it! · missing a piece costs a life</p>
         <button class="btn-play" onclick="startCatch()">Play!</button>
       </div>
     </div>
     <div class="lb-strip" id="catchLB"></div>
-  </div>
+  </section>
 
   <!-- ══ QUIZ ══ -->
-  <div class="game-section" id="quizSection">
+  <section class="game-section" id="quizSection" aria-label="Resin quiz">
     <div class="quiz-wrap">
       <div class="quiz-stat-row">
         <div class="quiz-stat"><div class="quiz-stat-val" id="qScore">0</div><div class="quiz-stat-lbl">Score</div></div>
@@ -231,36 +256,36 @@ canvas{display:block;width:100%;touch-action:none;}
       </div>
       <div class="quiz-timer-bar"><div class="quiz-timer-fill" id="qTimerFill" style="width:100%"></div></div>
       <div class="quiz-qnum" id="qNum">Question 1 of 10</div>
-      <div class="quiz-question" id="qQuestion2">Loading...</div>
+      <div class="quiz-question" id="qQuestion2">Ready when you are!</div>
       <div class="quiz-options" id="qOptions"></div>
-      <div id="qFeedback" style="margin-top:12px;text-align:center;font-size:14px;min-height:20px"></div>
+      <div id="qFeedback" style="margin-top:12px;text-align:center;font-size:14px;min-height:20px" aria-live="polite"></div>
       <div class="game-overlay" id="quizOverlay" style="border-radius:0">
         <div style="font-size:52px;margin-bottom:12px">🔤</div>
         <h3>Resin Quiz!</h3>
-        <p>Answer questions about resin art.</p>
-        <p>Get 8+ correct to win a discount! 🎁</p>
+        <p>10 quick questions about resin art — 15 seconds each.</p>
+        <p>Get 8 or more right to win a discount code! 🎁</p>
         <button class="btn-play" onclick="startQuiz()">Start Quiz!</button>
       </div>
     </div>
     <div class="lb-strip" id="quizLB"></div>
-  </div>
+  </section>
 
   <!-- ══ COLOR MIX ══ -->
-  <div class="game-section" id="colormixSection">
+  <section class="game-section" id="colormixSection" aria-label="Color mix">
     <div class="colormix-wrap">
       <div class="cm-score-info">
         <div class="cm-stat"><div class="cm-stat-val" id="cmScore">0</div><div class="cm-stat-label">Score</div></div>
-        <div class="cm-stat"><div class="cm-stat-val" id="cmRound">1</div><div class="cm-stat-label">Round</div></div>
+        <div class="cm-stat"><div class="cm-stat-val" id="cmRound">1/10</div><div class="cm-stat-label">Round</div></div>
         <div class="cm-stat"><div class="cm-stat-val" id="cmBest">0</div><div class="cm-stat-label">Best</div></div>
       </div>
       <div class="color-target">
-        <div class="color-target-label">🎯 Target Color</div>
+        <div class="color-target-label">🎯 Target colour</div>
         <div class="color-swatch-big" id="targetSwatch"></div>
       </div>
       <div class="color-compare">
         <div style="text-align:center">
           <div class="color-current" id="currentSwatch"></div>
-          <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:4px">Your Mix</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:4px">Your mix</div>
         </div>
         <div class="vs-label">VS</div>
         <div style="text-align:center">
@@ -269,611 +294,706 @@ canvas{display:block;width:100%;touch-action:none;}
         </div>
       </div>
       <div class="color-sliders">
-        <div class="color-slider-row">
-          <span class="slider-label">🔴</span>
-          <input type="range" class="color-slider slider-r" id="sliderR" min="0" max="255" value="128" oninput="updateCurrentColor()">
-          <span style="width:28px;text-align:right;font-size:12px;color:rgba(255,255,255,.5)" id="lblR">128</span>
-        </div>
-        <div class="color-slider-row">
-          <span class="slider-label">🟢</span>
-          <input type="range" class="color-slider slider-g" id="sliderG" min="0" max="255" value="128" oninput="updateCurrentColor()">
-          <span style="width:28px;text-align:right;font-size:12px;color:rgba(255,255,255,.5)" id="lblG">128</span>
-        </div>
-        <div class="color-slider-row">
-          <span class="slider-label">🔵</span>
-          <input type="range" class="color-slider slider-b" id="sliderB" min="0" max="255" value="128" oninput="updateCurrentColor()">
-          <span style="width:28px;text-align:right;font-size:12px;color:rgba(255,255,255,.5)" id="lblB">128</span>
-        </div>
+        <div class="color-slider-row"><span class="slider-label">🔴</span>
+          <input type="range" class="color-slider slider-r" id="sliderR" min="0" max="255" value="128" aria-label="Red" oninput="updateCurrentColor()">
+          <span style="width:28px;text-align:right;font-size:12px;color:rgba(255,255,255,.5)" id="lblR">128</span></div>
+        <div class="color-slider-row"><span class="slider-label">🟢</span>
+          <input type="range" class="color-slider slider-g" id="sliderG" min="0" max="255" value="128" aria-label="Green" oninput="updateCurrentColor()">
+          <span style="width:28px;text-align:right;font-size:12px;color:rgba(255,255,255,.5)" id="lblG">128</span></div>
+        <div class="color-slider-row"><span class="slider-label">🔵</span>
+          <input type="range" class="color-slider slider-b" id="sliderB" min="0" max="255" value="128" aria-label="Blue" oninput="updateCurrentColor()">
+          <span style="width:28px;text-align:right;font-size:12px;color:rgba(255,255,255,.5)" id="lblB">128</span></div>
       </div>
       <div class="color-actions">
-        <button class="btn-check-color" onclick="checkColor()">✓ Check Match</button>
-        <button class="btn-new-color" onclick="newColorRound()">Skip →</button>
+        <button class="btn-check-color" onclick="checkColor()">✓ Check match</button>
+        <button class="btn-new-color" onclick="skipColor()">Skip →</button>
       </div>
-      <div class="color-result" id="colorResult" style="display:none"></div>
+      <div class="color-result" id="colorResult" style="display:none" aria-live="polite"></div>
       <div class="game-overlay" id="colormixOverlay" style="border-radius:0">
         <div style="font-size:52px;margin-bottom:12px">🎨</div>
         <h3>Color Mix!</h3>
-        <p>Mix RGB sliders to match the target resin color.</p>
-        <p>The closer you are, the more points you score! 🌈</p>
-        <button class="btn-play" onclick="startColorMix()">Start Mixing!</button>
+        <p>Mix the RGB sliders to match the target resin colour.</p>
+        <p>10 rounds — the closer you get, the more points you score! 🌈</p>
+        <button class="btn-play" onclick="startColorMix()">Start mixing!</button>
       </div>
     </div>
     <div class="lb-strip" id="colormixLB"></div>
-  </div>
-</div>
+  </section>
+
+  <div class="games-foot">Rewards are single-use codes — apply them at checkout. <a href="index.html#shop">Browse the shop →</a></div>
+</main>
 
 <!-- PRIZE MODAL -->
-<div class="prize-modal" id="prizeModal" style="display:none">
+<div class="modal-overlay prize-overlay" id="prizeModal" role="dialog" aria-modal="true" aria-labelledby="prizeName">
   <div class="prize-box">
     <span class="prize-emoji" id="prizeEmoji">🎉</span>
     <h3 id="prizeName">Congratulations!</h3>
     <p id="prizeDesc"></p>
     <div class="coupon-code" id="couponCode" style="display:none"></div>
-    <button class="btn-copy" id="prizeCopyBtn" style="display:none" onclick="copyCoupon()">Copy Code 📋</button>
+    <button class="btn-copy" id="prizeCopyBtn" style="display:none" onclick="copyCoupon()">Copy code 📋</button>
     <br>
-    <button class="btn-play" onclick="closePrize()" style="margin-top:12px;padding:10px 24px;font-size:13px">Continue Playing</button>
-    <button class="btn-play secondary" onclick="window.location.href='index.html'" style="padding:10px 24px;font-size:13px">Shop Now 🛍</button>
+    <button class="btn-play" onclick="closePrize()" style="margin-top:12px;padding:10px 24px;font-size:13px">Continue playing</button><br>
+    <a class="btn-play secondary" id="prizeShop" href="index.html#shop" style="padding:10px 24px;font-size:13px">Shop now 🛍</a>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="js/supabase.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/notifications.js"></script>
 <script>
 'use strict';
 
-/* ══════════════════════════════════════════════
-   ADMIN PRIZES CONFIG (loaded from DB)
-   Fallback defaults if DB not configured
-══════════════════════════════════════════════ */
-let PRIZES_CONFIG = null;
-const DEFAULT_PRIZES = [
-  { label:'5% OFF', weight:30, type:'coupon', value:'RESIN5', emoji:'🎁', desc:'5% off your next order!' },
-  { label:'10% OFF', weight:20, type:'coupon', value:'RESIN10', emoji:'🎊', desc:'10% off your next order!' },
-  { label:'Free Ship', weight:15, type:'coupon', value:'FREESHIP', emoji:'🚚', desc:'Free shipping on your next order!' },
-  { label:'Try Again', weight:25, type:'none', value:'', emoji:'😅', desc:'Better luck next time!' },
-  { label:'15% OFF', weight:8, type:'coupon', value:'RESIN15', emoji:'💎', desc:'15% off — Big win!' },
-  { label:'20% OFF', weight:2, type:'coupon', value:'RESIN20', emoji:'🏆', desc:'20% off — Jackpot!' },
-];
-const SCRATCH_PRIZES = [
-  { text:'5% OFF', sub:'Use code RESIN5', code:'RESIN5', type:'coupon', emoji:'🎁', prob:.35 },
-  { text:'10% OFF', sub:'Use code RESIN10', code:'RESIN10', type:'coupon', emoji:'🎊', prob:.25 },
-  { text:'Free Ship', sub:'Use code FREESHIP', code:'FREESHIP', type:'coupon', emoji:'🚚', prob:.20 },
-  { text:'Better Luck', sub:'Try again tomorrow!', code:'', type:'none', emoji:'😊', prob:.20 },
-];
+/* ═══════════════════════════════════════════════
+   Small helpers
+═══════════════════════════════════════════════ */
+const $ = (id) => document.getElementById(id);
+const escH = (s) => esc(s);
+const lsGet = (k, d = null) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const lsJSON = (k, d) => { try { const v = JSON.parse(lsGet(k, '')); return v == null ? d : v; } catch (e) { return d; } };
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const startOfDayISO = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
+const pickWeighted = (list, w = (x) => x.weight) => {
+  const total = list.reduce((a, x) => a + Math.max(0, +w(x) || 0), 0);
+  if (total <= 0) return Math.floor(Math.random() * list.length);
+  let r = Math.random() * total;
+  for (let i = 0; i < list.length; i++) { r -= Math.max(0, +w(list[i]) || 0); if (r < 0) return i; }
+  return list.length - 1;
+};
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+const hasRoundRect = typeof CanvasRenderingContext2D !== 'undefined' && !!CanvasRenderingContext2D.prototype.roundRect;
 
-async function loadPrizesConfig() {
-  try {
-    const res = await sb('game_prizes?active=eq.true&order=id.asc');
-    if (res && res.length > 0) PRIZES_CONFIG = res;
-  } catch(e) {}
+/* ═══════════════════════════════════════════════
+   Prize + coupon configuration (controlled from Admin)
+═══════════════════════════════════════════════ */
+const DEFAULT_PRIZES = [
+  { label: '5% OFF', weight: 30, type: 'coupon', value: 'RESIN5', emoji: '🎁' },
+  { label: '10% OFF', weight: 20, type: 'coupon', value: 'RESIN10', emoji: '🎊' },
+  { label: 'Free Ship', weight: 15, type: 'coupon', value: 'FREESHIP', emoji: '🚚' },
+  { label: 'Try Again', weight: 25, type: 'none', value: '', emoji: '😅' },
+  { label: '15% OFF', weight: 8, type: 'coupon', value: 'RESIN15', emoji: '💎' },
+  { label: '20% OFF', weight: 2, type: 'coupon', value: 'RESIN20', emoji: '🏆' },
+];
+let PRIZE_ROWS = null;      // active rows from game_prizes (null = use defaults)
+let LIVE = null;            // Map(code -> coupon row) of coupons that are running right now; null = could not check
+let QUIZ_CODE = 'QUIZWIN';  // admin setting `quiz_coupon`
+
+function couponLive(c) {
+  if (!c || c.active === false) return false;
+  if (c.expires_at && new Date(c.expires_at) < new Date()) return false;
+  if (c.max_uses && (c.used_count || 0) >= c.max_uses) return false;
+  return true;
+}
+async function loadConfig() {
+  const [pr, cp, st] = await Promise.allSettled([
+    sb('game_prizes?active=eq.true&order=id.asc'),
+    DB.getActiveCoupons(),
+    DB.getSettings(['quiz_coupon']),
+  ]);
+  if (pr.status === 'fulfilled' && pr.value && pr.value.length) PRIZE_ROWS = pr.value;
+  if (cp.status === 'fulfilled' && Array.isArray(cp.value)) {
+    LIVE = new Map(); cp.value.filter(couponLive).forEach(c => LIVE.set(String(c.code).toUpperCase(), c));
+  }
+  if (st.status === 'fulfilled' && st.value && 'quiz_coupon' in st.value) QUIZ_CODE = String(st.value.quiz_coupon || '').trim().toUpperCase();
+  _pc = null;
+}
+/* the prizes the wheel/scratch card can really give right now */
+let _pc = null;
+function getPrizes() {
+  if (_pc) return _pc;
+  let list = (PRIZE_ROWS || DEFAULT_PRIZES).map(p => ({
+    label: String(p.label || 'Prize'), weight: Math.max(1, +p.weight || 1), type: p.type === 'coupon' ? 'coupon' : 'none',
+    value: String(p.value || p.code || '').trim().toUpperCase(), emoji: p.emoji || '🎁', desc: p.desc || '',
+  }));
+  // a coupon prize only appears if that code is really running (so nobody wins a code that doesn't work)
+  if (LIVE) list = list.filter(p => p.type !== 'coupon' || LIVE.has(p.value));
+  list = list.filter(p => p.type !== 'coupon' || p.value);
+  if (list.length < 2) list.push({ label: 'Try Again', weight: 10, type: 'none', value: '', emoji: '😅', desc: '' });
+  return (_pc = list.slice(0, 10));
 }
 
-/* ══════════════════════════════════════════════
-   TAB SWITCHING
-══════════════════════════════════════════════ */
+/* Each win gets its own single-use code (copied from the offer you set up in Admin → Coupons),
+   so a code can't be passed around the internet. Falls back to the plain code if it can't be created. */
+const rand4 = () => Math.random().toString(36).replace(/[^a-z0-9]/g, '').slice(2, 6).toUpperCase().padEnd(4, 'X');
+async function issueCoupon(base) {
+  base = String(base || '').toUpperCase();
+  const tpl = LIVE && LIVE.get(base);
+  if (!tpl) return { code: base, personal: false, expires: null, tpl: null };
+  const me = getSession();
+  const tplExp = tpl.expires_at ? new Date(tpl.expires_at).getTime() : Infinity;
+  const exp = new Date(Math.min(Date.now() + 14 * 864e5, tplExp)).toISOString();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const code = base + '-' + rand4();
+    const row = { code, kind: tpl.kind, amount: tpl.amount, min_order: tpl.min_order || 0, max_discount: tpl.max_discount || null,
+      expires_at: exp, max_uses: 1, used_count: 0, active: true, label: (tpl.label || base) + ' · game reward',
+      issued_from: base, owner_email: me ? me.email : null };
+    try { await sb('coupons', { method: 'POST', body: JSON.stringify(row), prefer: 'return=minimal' }); return { code, personal: true, expires: exp, tpl }; }
+    catch (e) {
+      if (/issued_from|owner_email|column/i.test(String(e.message))) { // columns missing → create without them
+        delete row.issued_from; delete row.owner_email;
+        try { await sb('coupons', { method: 'POST', body: JSON.stringify(row), prefer: 'return=minimal' }); return { code, personal: true, expires: exp, tpl }; } catch (e2) {}
+      }
+    }
+  }
+  return { code: base, personal: false, expires: null, tpl };
+}
+const couponNote = (tpl) => {
+  if (!tpl) return '';
+  const bits = [];
+  if (tpl.min_order > 0) bits.push('min order ₹' + Number(tpl.min_order).toLocaleString('en-IN'));
+  if (tpl.max_discount > 0 && tpl.kind === 'percent') bits.push('up to ₹' + Number(tpl.max_discount).toLocaleString('en-IN') + ' off');
+  return bits.join(' · ');
+};
+
+/* ═══════════════════════════════════════════════
+   Once-a-day limits (this device, and — when logged in — any device)
+═══════════════════════════════════════════════ */
+const playKey = (g) => 'ra_play_' + g + '_' + dayKey();
+async function playedToday(game) {
+  if (lsGet(playKey(game))) return true;
+  const me = getSession();
+  if (!me) return false;
+  try {
+    const r = await sb('game_scores?select=id&game=eq.' + game + '&player_email=ilike.' + ilq(me.email) + '&created_at=gte.' + encodeURIComponent(startOfDayISO()) + '&limit=1');
+    if (r && r.length) { lsSet(playKey(game), '1'); return true; }
+  } catch (e) {}
+  return false;
+}
+const markPlayed = (game, info) => lsSet(playKey(game), JSON.stringify(info || { t: Date.now() }));
+
+/* rewards the player has won on this device */
+function getRewards() {
+  const now = Date.now();
+  return lsJSON('ra_rewards', []).filter(r => r && r.code && (!r.expires || new Date(r.expires).getTime() > now));
+}
+function addReward(r) {
+  const list = getRewards().filter(x => x.code !== r.code); list.unshift(r);
+  lsSet('ra_rewards', JSON.stringify(list.slice(0, 8))); renderRewards();
+}
+let rewardsOpen = false;
+function renderRewards() {
+  const el = $('rewardsBar'); if (!el) return;
+  const list = getRewards();
+  if (!list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = 'block';
+  const shown = rewardsOpen ? list : list.slice(0, 2);
+  el.innerHTML = '<h4>🎁 Your rewards</h4>' + shown.map(r => `
+    <div class="rw">
+      <div class="rw-main"><b>${esc(r.label || 'Reward')}</b><code>${esc(r.code)}</code>
+        <span>${r.expires ? 'valid till ' + fmtDate(r.expires) : 'no expiry'}${r.note ? ' · ' + esc(r.note) : ''}</span></div>
+      <div class="rw-btns"><button class="rw-btn" data-copy="${esc(r.code)}">Copy</button><a class="rw-btn use" href="index.html?coupon=${encodeURIComponent(r.code)}#shop">Use</a></div>
+    </div>`).join('') + (list.length > 2 ? `<button class="rw-more" onclick="rewardsOpen=!rewardsOpen;renderRewards()">${rewardsOpen ? 'Show less' : 'Show all ' + list.length}</button>` : '');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-copy]'); if (!b) return;
+  copyText(b.getAttribute('data-copy')).then(() => showToast('Code copied ✓', 'info'));
+});
+
+/* ═══════════════════════════════════════════════
+   Tabs
+═══════════════════════════════════════════════ */
 let currentGame = 'spin';
 function switchGame(game, btn) {
-  document.querySelectorAll('.game-section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.game-tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById(game+'Section').classList.add('active');
-  btn.classList.add('active');
+  if (currentGame === 'catch' && game !== 'catch' && catchRunning) stopCatch(true);
+  document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.game-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+  $(game + 'Section').classList.add('active');
+  btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
   currentGame = game;
-  loadLB(game);
-  if(game==='spin') drawWheel();
-  if(game==='scratch') initScratch();
-  if(game==='catch') initCatch();
+  if (game !== 'spin' && game !== 'scratch') loadLB(game);
+  if (game === 'spin') drawWheel();
+  if (game === 'scratch') initScratch();
+  if (game === 'catch') sizeCatch();
+  try { history.replaceState(null, '', '#' + game); } catch (e) {}
 }
 
-/* ══════════════════════════════════════════════
-   LEADERBOARD
-══════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════
+   Leaderboard (one row per player — their best)
+═══════════════════════════════════════════════ */
 async function loadLB(game) {
-  const el = document.getElementById(game+'LB'); if(!el) return;
+  const el = $(game + 'LB'); if (!el) return;
   try {
-    const rows = await sb(`game_scores?game=eq.${game}&order=score.desc&limit=5`);
-    if(!rows?.length){el.innerHTML='';return;}
-    const med=['🥇','🥈','🥉','4.','5.'];
-    el.innerHTML = `<h4>🏆 Top Players</h4>`+rows.map((r,i)=>`
-      <div class="lb-row">
-        <div class="lb-rank">${med[i]}</div>
-        <div class="lb-name">${escH(r.player_name)}</div>
-        <div class="lb-score">${r.score}</div>
-      </div>`).join('');
-  } catch(e){el.innerHTML='';}
+    const rows = await sb('game_scores?select=player_name,player_email,score&game=eq.' + game + '&order=score.desc&limit=40');
+    const seen = new Set(), top = [];
+    (rows || []).forEach(r => {
+      if (!(+r.score > 0)) return;
+      const k = r.player_email ? String(r.player_email).toLowerCase() : null;
+      if (k) { if (seen.has(k)) return; seen.add(k); }
+      if (top.length < 5) top.push(r);
+    });
+    if (!top.length) { el.innerHTML = ''; return; }
+    const med = ['🥇', '🥈', '🥉', '4.', '5.'];
+    el.innerHTML = '<h4>🏆 Top players</h4>' + top.map((r, i) => `
+      <div class="lb-row"><div class="lb-rank">${med[i]}</div><div class="lb-name">${esc(r.player_name || 'Guest')}</div><div class="lb-score">${esc(r.score)}</div></div>`).join('');
+  } catch (e) { el.innerHTML = ''; }
+}
+async function saveScore(game, score) {
+  const s = getSession();
+  try { await sb('game_scores', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ game, player_name: (s && s.name) || 'Guest', player_email: s ? s.email : null, score, created_at: new Date().toISOString() }) }); } catch (e) {}
 }
 
-async function saveScore(game,score){
-  const s=getSession();
-  try{ await sb('game_scores',{method:'POST',body:JSON.stringify({game,player_name:s?.name||'Guest',player_email:s?.email||null,score,created_at:new Date().toISOString()})}); }catch(e){}
-}
+/* ═══════════════════════════════════════════════
+   GAME 1 · SPIN & WIN  (equal slices, weighted result, time-based so it's the same on 60Hz and 120Hz phones)
+═══════════════════════════════════════════════ */
+const WHEEL_COLORS = ['#c06030', '#8a2be2', '#2ecc71', '#e74c3c', '#3498db', '#f39c12', '#16a085', '#d35400', '#8e44ad', '#2980b9'];
+let spinCanvas, spinCtx, spinning = false, spinAngle = 0;
+const TAU = Math.PI * 2;
 
-/* ══════════════════════════════════════════════
-   GAME 1: SPIN & WIN
-══════════════════════════════════════════════ */
-let spinCanvas, spinCtx, spinning=false, spinAngle=0, spinVel=0;
-const WHEEL_COLORS=['#c06030','#8a2be2','#2ecc71','#e74c3c','#3498db','#f39c12'];
-
-function drawWheel(highlight=-1){
-  if(!spinCanvas){spinCanvas=document.getElementById('spinCanvas');spinCtx=spinCanvas.getContext('2d');}
-  const prizes=PRIZES_CONFIG||DEFAULT_PRIZES;
-  const total=prizes.reduce((a,p)=>a+p.weight,0);
-  const cx=140,cy=140,r=130;
-  spinCtx.clearRect(0,0,280,280);
-  let ang=spinAngle;
-  prizes.forEach((p,i)=>{
-    const slice=(p.weight/total)*Math.PI*2;
-    spinCtx.beginPath();
-    spinCtx.moveTo(cx,cy);
-    spinCtx.arc(cx,cy,r,ang,ang+slice);
-    spinCtx.closePath();
-    spinCtx.fillStyle=WHEEL_COLORS[i%WHEEL_COLORS.length];
-    spinCtx.fill();
-    spinCtx.strokeStyle='rgba(255,255,255,.15)';spinCtx.lineWidth=1.5;spinCtx.stroke();
-    // label
-    spinCtx.save();
-    spinCtx.translate(cx,cy);
-    spinCtx.rotate(ang+slice/2);
-    spinCtx.textAlign='right';
-    spinCtx.fillStyle='#fff';
-    spinCtx.font='bold 13px "DM Sans"';
-    spinCtx.shadowColor='rgba(0,0,0,.5)';spinCtx.shadowBlur=4;
-    spinCtx.fillText(p.label,r-8,5);
+function drawWheel() {
+  if (!spinCanvas) {
+    spinCanvas = $('spinCanvas'); spinCtx = spinCanvas.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    spinCanvas.width = 280 * dpr; spinCanvas.height = 280 * dpr; spinCtx.scale(dpr, dpr);
+  }
+  const prizes = getPrizes(), n = prizes.length, slice = TAU / n, cx = 140, cy = 140, r = 132;
+  spinCtx.clearRect(0, 0, 280, 280);
+  prizes.forEach((p, i) => {
+    const a0 = spinAngle + i * slice;
+    spinCtx.beginPath(); spinCtx.moveTo(cx, cy); spinCtx.arc(cx, cy, r, a0, a0 + slice); spinCtx.closePath();
+    spinCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length]; spinCtx.fill();
+    spinCtx.strokeStyle = 'rgba(255,255,255,.18)'; spinCtx.lineWidth = 1.5; spinCtx.stroke();
+    spinCtx.save(); spinCtx.translate(cx, cy); spinCtx.rotate(a0 + slice / 2);
+    spinCtx.textAlign = 'right'; spinCtx.textBaseline = 'middle'; spinCtx.fillStyle = '#fff';
+    spinCtx.font = (n > 8 ? '600 11px' : 'bold 13px') + ' "DM Sans", sans-serif';
+    spinCtx.shadowColor = 'rgba(0,0,0,.45)'; spinCtx.shadowBlur = 4;
+    const label = p.label.length > 11 ? p.label.slice(0, 10) + '…' : p.label;
+    spinCtx.fillText(label, r - 12, 0);
     spinCtx.restore();
-    ang+=slice;
   });
-  // center circle
-  spinCtx.beginPath();spinCtx.arc(cx,cy,22,0,Math.PI*2);
-  spinCtx.fillStyle='#1a0a2e';spinCtx.fill();
-  spinCtx.strokeStyle='rgba(255,255,255,.2)';spinCtx.lineWidth=2;spinCtx.stroke();
-  spinCtx.fillStyle='#fff';spinCtx.font='18px serif';spinCtx.textAlign='center';spinCtx.textBaseline='middle';
-  spinCtx.fillText('✨',cx,cy);
+  spinCtx.beginPath(); spinCtx.arc(cx, cy, 22, 0, TAU); spinCtx.fillStyle = '#1a0a2e'; spinCtx.fill();
+  spinCtx.strokeStyle = 'rgba(255,255,255,.25)'; spinCtx.lineWidth = 2; spinCtx.stroke();
+  spinCtx.fillStyle = '#fff'; spinCtx.font = '16px serif'; spinCtx.textAlign = 'center'; spinCtx.textBaseline = 'middle'; spinCtx.fillText('✨', cx, cy + 1);
 }
 
-function doSpin(){
-  const key='ra_spin_'+new Date().toDateString();
-  if(localStorage.getItem(key)){
-    showToast('You already spun today! Come back tomorrow 🌙','info');return;
-  }
-  if(spinning) return;
-  spinning=true;
-  document.getElementById('spinBtn').disabled=true;
-  spinVel=(Math.random()*8+10)*(Math.PI/180)*60;
-  animateSpin();
+const hasOffers = () => getPrizes().some(p => p.type === 'coupon');
+async function refreshSpinState() {
+  const done = await playedToday('spin'), none = !hasOffers();
+  $('spinBtn').disabled = spinning || done || none;
+  $('spinNote').textContent = none ? 'No offers are running right now — check back soon 🎁' : done ? 'You’ve used today’s spin — come back tomorrow for another! 🌙' : 'You get 1 free spin per day ✨';
 }
 
-function animateSpin(){
-  spinVel*=0.988;
-  spinAngle+=spinVel*(1/60);
-  drawWheel();
-  if(spinVel>0.15){requestAnimationFrame(animateSpin);}
-  else{
-    spinning=false;
-    const result=getSpinResult();
-    localStorage.setItem('ra_spin_'+new Date().toDateString(),'1');
-    document.getElementById('spinBtn').disabled=false;
-    document.getElementById('spinNote').textContent='Come back tomorrow for another spin!';
-    setTimeout(()=>showPrize(result,'spin'),400);
-    saveScore('spin',result.type==='none'?0:result.type==='coupon'?100:50);
-    loadLB('spin');
-  }
+async function doSpin() {
+  if (spinning || !hasOffers()) return;
+  $('spinBtn').disabled = true;
+  if (await playedToday('spin')) { showToast('You already spun today! Come back tomorrow 🌙', 'info'); refreshSpinState(); return; }
+  spinning = true;
+  const prizes = getPrizes(), n = prizes.length, slice = TAU / n;
+  const idx = pickWeighted(prizes), prize = prizes[idx];
+  markPlayed('spin', { label: prize.label });             // locked in before the wheel even moves
+  saveScore('spin', prize.type === 'coupon' ? 100 : 10);
+  const reward = prize.type === 'coupon' ? issueCoupon(prize.value) : Promise.resolve(null);
+
+  const jit = (Math.random() - .5) * .7;                  // land somewhere inside the slice, not always its middle
+  const target = 1.5 * Math.PI - (idx + .5 + jit) * slice;
+  const start = spinAngle, cur = ((start % TAU) + TAU) % TAU;
+  const delta = (((target - cur) % TAU) + TAU) % TAU + TAU * (5 + Math.floor(Math.random() * 3));
+  const dur = 4800, t0 = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 4);
+  $('spinNote').textContent = 'Good luck… 🤞';
+  await new Promise((resolve) => {
+    (function frame(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      spinAngle = start + delta * ease(t); drawWheel();
+      if (t < 1) requestAnimationFrame(frame); else resolve();
+    })(t0);
+  });
+  spinning = false;
+  const got = await reward;
+  refreshSpinState();
+  if (navigator.vibrate) { try { navigator.vibrate(prize.type === 'coupon' ? [60, 40, 60] : 30); } catch (e) {} }
+  showPrize(prize, got);
 }
 
-function getSpinResult(){
-  const prizes=PRIZES_CONFIG||DEFAULT_PRIZES;
-  const total=prizes.reduce((a,p)=>a+p.weight,0);
-  // find which sector the pointer (top = -π/2) is pointing at
-  let ang=((-Math.PI/2)-spinAngle%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-  let cum=0;
-  for(const p of prizes){
-    cum+=(p.weight/total)*Math.PI*2;
-    if(ang<cum) return p;
-  }
-  return prizes[0];
-}
+/* ═══════════════════════════════════════════════
+   GAME 2 · SCRATCH CARD  (prize is fixed for the day — refreshing can't re-roll it)
+═══════════════════════════════════════════════ */
+let scrCanvas, scrCtx, scrDrawing = false, scrDone = false, scrPrize = null, scrMoves = 0, scrReady = false, scrInit = false;
 
-/* ══════════════════════════════════════════════
-   GAME 2: SCRATCH CARD
-══════════════════════════════════════════════ */
-let scrCanvas,scrCtx,scrDrawing=false,scrRevealed=0,scrPrize=null,scrDone=false;
-
-function initScratch(){
-  const key='ra_scratch_'+new Date().toDateString();
-  const daily=document.getElementById('scratchDailyMsg');
-  if(localStorage.getItem(key)){
-    daily.innerHTML=`<div class="scratch-daily">You already scratched today! 🌙<br>Come back tomorrow.</div>`;
-    document.getElementById('scratchStatus').textContent='';
+async function initScratch() {
+  if (scrInit && !scrDone) return;                         // already showing today's card — don't reset it
+  const daily = $('scratchDailyMsg'), status = $('scratchStatus');
+  scrCanvas = $('scratchCanvas'); scrCtx = scrCanvas.getContext('2d');
+  if (await playedToday('scratch')) {
+    scrInit = true; scrCanvas.style.display = 'none'; scrDone = true;
+    const info = lsJSON(playKey('scratch'), null);
+    $('scratchPrizeText').textContent = (info && info.label) || '✓'; $('scratchPrizeSub').textContent = 'Today’s card';
+    status.textContent = '';
+    daily.innerHTML = '<div class="scratch-daily">You already scratched today! 🌙<br>Come back tomorrow for a new card.</div>';
     return;
   }
-  daily.innerHTML='';
-  scrCanvas=document.getElementById('scratchCanvas');
-  scrCtx=scrCanvas.getContext('2d');
-  scrDone=false; scrRevealed=0;
-  // pick prize
-  const r=Math.random(); let cum=0;
-  for(const p of SCRATCH_PRIZES){
-    cum+=p.prob;
-    if(r<cum){scrPrize=p;break;}
+  if (!hasOffers()) {
+    scrInit = false; scrCanvas.style.display = 'none'; scrDone = true; status.textContent = '';
+    daily.innerHTML = '<div class="scratch-daily">No offers are running right now 🎁<br>Check back soon for a new scratch card.</div>';
+    return;
   }
-  scrPrize=scrPrize||SCRATCH_PRIZES[0];
-  document.getElementById('scratchPrizeText').textContent=scrPrize.text;
-  document.getElementById('scratchPrizeSub').textContent=scrPrize.sub;
-  // draw scratch layer
-  scrCtx.clearRect(0,0,280,180);
-  const g=scrCtx.createLinearGradient(0,0,280,180);
-  g.addColorStop(0,'#4a2d7a');g.addColorStop(1,'#8a4fbf');
-  scrCtx.fillStyle=g;scrCtx.fillRect(0,0,280,180);
-  // pattern overlay
-  scrCtx.fillStyle='rgba(255,255,255,.05)';
-  for(let i=0;i<10;i++)for(let j=0;j<8;j++){
-    scrCtx.beginPath();scrCtx.arc(i*30+15,j*25+12,8,0,Math.PI*2);scrCtx.fill();
-  }
-  scrCtx.fillStyle='#fff';scrCtx.font='bold 16px "DM Sans"';scrCtx.textAlign='center';
-  scrCtx.fillText('✨ SCRATCH HERE ✨',140,90);
-  scrCtx.font='12px "DM Sans"';scrCtx.fillStyle='rgba(255,255,255,.6)';
-  scrCtx.fillText('Drag your finger to reveal',140,115);
-
-  scrCanvas.addEventListener('touchstart',scrStart,{passive:false});
-  scrCanvas.addEventListener('touchmove',scrMove,{passive:false});
-  scrCanvas.addEventListener('mousedown',scrStart);
-  scrCanvas.addEventListener('mousemove',scrMove);
-  scrCanvas.addEventListener('mouseup',()=>scrDrawing=false);
-  scrCanvas.addEventListener('touchend',()=>scrDrawing=false);
-}
-
-function scrStart(e){e.preventDefault();scrDrawing=true;scrDraw(e);}
-function scrMove(e){e.preventDefault();if(!scrDrawing)return;scrDraw(e);}
-function scrDraw(e){
-  if(scrDone)return;
-  const rect=scrCanvas.getBoundingClientRect();
-  const sx=scrCanvas.width/rect.width,sy=scrCanvas.height/rect.height;
-  const x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left,y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top;
-  scrCtx.globalCompositeOperation='destination-out';
-  scrCtx.beginPath();scrCtx.arc(x*sx,y*sy,22,0,Math.PI*2);scrCtx.fill();
-  scrCtx.globalCompositeOperation='source-over';
-  checkScratchDone();
-}
-
-function checkScratchDone(){
-  const data=scrCtx.getImageData(0,0,280,180).data;
-  let clear=0;
-  for(let i=3;i<data.length;i+=16) if(data[i]<128) clear++;
-  const pct=clear/(280*180/4)*100;
-  if(pct>55&&!scrDone){
-    scrDone=true;
-    scrCtx.clearRect(0,0,280,180);
-    localStorage.setItem('ra_scratch_'+new Date().toDateString(),'1');
-    document.getElementById('scratchStatus').textContent='🎉 You revealed your prize!';
-    if(scrPrize.type==='coupon') setTimeout(()=>showPrize(scrPrize,'scratch'),600);
-    else setTimeout(()=>showToast('Better luck tomorrow! 🌙','info'),600);
-    saveScore('scratch',scrPrize.type==='coupon'?100:10);
-    loadLB('scratch');
+  daily.innerHTML = ''; scrCanvas.style.display = ''; scrDone = false; scrMoves = 0; scrInit = true;
+  // same card all day: the pick is remembered until it's revealed
+  const prizes = getPrizes();
+  let pick = lsJSON('ra_scr_pick_' + dayKey(), null);
+  if (!pick || (pick.type === 'coupon' && LIVE && !LIVE.has(pick.value))) { pick = prizes[pickWeighted(prizes)]; lsSet('ra_scr_pick_' + dayKey(), JSON.stringify(pick)); }
+  scrPrize = pick;
+  $('scratchPrizeText').textContent = scrPrize.label;
+  $('scratchPrizeSub').textContent = scrPrize.type === 'coupon' ? 'You win a discount code!' : 'Better luck tomorrow';
+  status.textContent = 'Scratch the card above! 👆';
+  scrCtx.globalCompositeOperation = 'source-over'; scrCtx.clearRect(0, 0, 280, 180);
+  const g = scrCtx.createLinearGradient(0, 0, 280, 180); g.addColorStop(0, '#4a2d7a'); g.addColorStop(1, '#8a4fbf');
+  scrCtx.fillStyle = g; scrCtx.fillRect(0, 0, 280, 180);
+  scrCtx.fillStyle = 'rgba(255,255,255,.05)';
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 8; j++) { scrCtx.beginPath(); scrCtx.arc(i * 30 + 15, j * 25 + 12, 8, 0, TAU); scrCtx.fill(); }
+  scrCtx.fillStyle = '#fff'; scrCtx.font = 'bold 16px "DM Sans", sans-serif'; scrCtx.textAlign = 'center'; scrCtx.textBaseline = 'alphabetic';
+  scrCtx.fillText('✨ SCRATCH HERE ✨', 140, 90);
+  scrCtx.font = '12px "DM Sans", sans-serif'; scrCtx.fillStyle = 'rgba(255,255,255,.65)'; scrCtx.fillText('Drag your finger to reveal', 140, 115);
+  if (!scrReady) {                                         // listeners are attached once, not on every tab switch
+    scrReady = true;
+    scrCanvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { scrCanvas.setPointerCapture(e.pointerId); } catch (x) {} scrDrawing = true; scrDraw(e); });
+    scrCanvas.addEventListener('pointermove', (e) => { if (scrDrawing) { e.preventDefault(); scrDraw(e); } });
+    const end = () => { if (scrDrawing) { scrDrawing = false; checkScratchDone(); } };
+    scrCanvas.addEventListener('pointerup', end); scrCanvas.addEventListener('pointercancel', end);
   }
 }
-
-/* ══════════════════════════════════════════════
-   GAME 3: RESIN CATCH
-══════════════════════════════════════════════ */
-let cCanvas,cCtx,catchRunning=false,catchRAF;
-let basket,drops,cScore=0,cLives=3,cLevel=1,cDropTimer=0;
-let cTouchX=null;
-
-function initCatch(){
-  cCanvas=document.getElementById('catchCanvas');
-  cCtx=cCanvas.getContext('2d');
-  const W=cCanvas.parentElement.clientWidth;
-  cCanvas.width=W;cCanvas.height=Math.min(W*1.1,420);
-  cCanvas.addEventListener('touchstart',e=>{cTouchX=e.touches[0].clientX;},{passive:true});
-  cCanvas.addEventListener('touchmove',e=>{
-    if(!catchRunning)return;
-    const rect=cCanvas.getBoundingClientRect();
-    const sx=cCanvas.width/rect.width;
-    basket.x=(e.touches[0].clientX-rect.left)*sx;
-    e.preventDefault();
-  },{passive:false});
-  cCanvas.addEventListener('mousemove',e=>{
-    if(!catchRunning)return;
-    const rect=cCanvas.getBoundingClientRect();
-    basket.x=(e.clientX-rect.left)*(cCanvas.width/rect.width);
-  });
+function scrDraw(e) {
+  if (scrDone) return;
+  const rect = scrCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (280 / rect.width), y = (e.clientY - rect.top) * (180 / rect.height);
+  scrCtx.globalCompositeOperation = 'destination-out'; scrCtx.beginPath(); scrCtx.arc(x, y, 22, 0, TAU); scrCtx.fill();
+  scrCtx.globalCompositeOperation = 'source-over';
+  if (++scrMoves % 6 === 0) checkScratchDone();            // reading pixels is slow — don't do it on every move
+}
+async function checkScratchDone() {
+  if (scrDone) return;
+  const data = scrCtx.getImageData(0, 0, 280, 180).data;
+  let clear = 0, total = 0;
+  for (let i = 3; i < data.length; i += 16) { total++; if (data[i] < 128) clear++; }
+  if (clear / total * 100 <= 55) return;
+  scrDone = true; scrDrawing = false;
+  scrCtx.clearRect(0, 0, 280, 180);
+  markPlayed('scratch', { label: scrPrize.label });
+  saveScore('scratch', scrPrize.type === 'coupon' ? 100 : 10);
+  $('scratchStatus').textContent = scrPrize.type === 'coupon' ? '🎉 You revealed your prize!' : 'Better luck tomorrow! 🌙';
+  $('scratchDailyMsg').innerHTML = '<div class="scratch-daily">That’s today’s card — come back tomorrow 🌙</div>';
+  const got = scrPrize.type === 'coupon' ? await issueCoupon(scrPrize.value) : null;
+  if (scrPrize.type === 'coupon') setTimeout(() => showPrize(scrPrize, got), 500);
+  else setTimeout(() => showToast('Better luck tomorrow! 🌙', 'info'), 500);
 }
 
-const DROP_TYPES=[
-  {emoji:'🫙',pts:1,prob:.5,color:'#c06030'},
-  {emoji:'💎',pts:3,prob:.25,color:'#7c3aed'},
-  {emoji:'🌸',pts:2,prob:.2,color:'#ec4899'},
-  {emoji:'💀',pts:-1,prob:.05,color:'#ef4444'},
+/* ═══════════════════════════════════════════════
+   GAME 3 · RESIN CATCH  (time-based; pauses when you leave the tab or switch apps)
+═══════════════════════════════════════════════ */
+let cCanvas, cCtx, catchRunning = false, catchRAF = 0, catchReady = false;
+let basket, drops = [], cScore = 0, cLives = 3, cLevel = 1, cSpawn = 0, cLast = 0, keyDir = 0;
+const DROP_TYPES = [
+  { emoji: '🫙', pts: 1, prob: .5 }, { emoji: '💎', pts: 3, prob: .25 },
+  { emoji: '🌸', pts: 2, prob: .2 }, { emoji: '💀', pts: -1, prob: .05 },
 ];
-
-function startCatch(){
-  document.getElementById('catchOverlay').style.display='none';
-  cScore=0;cLives=3;cLevel=1;cDropTimer=0;drops=[];
-  basket={x:cCanvas.width/2,w:70,h:20};
-  catchRunning=true;
-  updateCatchHUD();
-  catchLoop();
+function sizeCatch() {
+  cCanvas = $('catchCanvas'); cCtx = cCanvas.getContext('2d');
+  const W = cCanvas.parentElement.clientWidth; if (!W) return;
+  cCanvas.width = W; cCanvas.height = Math.min(Math.round(W * 1.1), 420);
+  if (basket) basket.x = Math.min(basket.x, W);
+  if (!catchReady) {
+    catchReady = true;
+    const setX = (clientX) => { if (!catchRunning) return; const r = cCanvas.getBoundingClientRect(); basket.x = Math.max(basket.w / 2, Math.min(cCanvas.width - basket.w / 2, (clientX - r.left) * (cCanvas.width / r.width))); };
+    cCanvas.addEventListener('pointerdown', (e) => { try { cCanvas.setPointerCapture(e.pointerId); } catch (x) {} setX(e.clientX); });
+    cCanvas.addEventListener('pointermove', (e) => setX(e.clientX));
+    document.addEventListener('keydown', (e) => { if (currentGame !== 'catch') return; if (e.key === 'ArrowLeft') keyDir = -1; if (e.key === 'ArrowRight') keyDir = 1; });
+    document.addEventListener('keyup', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keyDir = 0; });
+  }
 }
+function startCatch() {
+  sizeCatch();
+  $('catchOverlay').style.display = 'none';
+  cScore = 0; cLives = 3; cLevel = 1; cSpawn = 0; cLast = 0; drops = [];
+  basket = { x: cCanvas.width / 2, w: 74, h: 20 };
+  catchRunning = true; updateCatchHUD();
+  cancelAnimationFrame(catchRAF); catchRAF = requestAnimationFrame(catchLoop);
+}
+function stopCatch(silent) {
+  catchRunning = false; cancelAnimationFrame(catchRAF);
+  if (silent) { $('catchOverlay').style.display = 'flex'; $('catchOverlay').innerHTML = catchIntro(); }
+}
+function catchIntro() {
+  return `<div style="font-size:56px;margin-bottom:12px">🪣</div><h3>Resin Catch!</h3>
+    <p>Drag or slide your basket to catch the falling resin pieces. On a keyboard use ← →.</p>
+    <p style="font-size:11px;opacity:.6;margin-top:4px">💎 3 pts · 🌸 2 pts · 🫙 1 pt · 💀 avoid it! · missing a piece costs a life</p>
+    <button class="btn-play" onclick="startCatch()">Play!</button>`;
+}
+function rrect(x, y, w, h, r) { if (hasRoundRect) { cCtx.beginPath(); cCtx.roundRect(x, y, w, h, r); } else { cCtx.beginPath(); cCtx.rect(x, y, w, h); } }
+function catchLoop(ts) {
+  if (!catchRunning) return;
+  if (!cLast) cLast = ts;
+  const dt = Math.min(50, ts - cLast); cLast = ts; const k = dt / 16.667;
+  const W = cCanvas.width, H = cCanvas.height;
+  if (keyDir) basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, basket.x + keyDir * 7 * k));
+  const bg = cCtx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0a1a'); bg.addColorStop(1, '#1a0f2e');
+  cCtx.fillStyle = bg; cCtx.fillRect(0, 0, W, H);
+  cCtx.fillStyle = 'rgba(255,255,255,.4)';
+  for (let i = 0; i < 15; i++) { cCtx.beginPath(); cCtx.arc((i * 137) % W, (i * 79) % H * .6, 1, 0, TAU); cCtx.fill(); }
 
-function catchLoop(){
-  if(!catchRunning)return;
-  const W=cCanvas.width,H=cCanvas.height;
-  cCtx.clearRect(0,0,W,H);
-  // bg
-  const bg=cCtx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,'#0a0a1a');bg.addColorStop(1,'#1a0f2e');
-  cCtx.fillStyle=bg;cCtx.fillRect(0,0,W,H);
-  // stars
-  cCtx.fillStyle='rgba(255,255,255,.4)';
-  for(let i=0;i<15;i++){cCtx.beginPath();cCtx.arc((i*137)%W,(i*79)%H*.6,1,0,Math.PI*2);cCtx.fill();}
-
-  // spawn drops
-  cDropTimer++;
-  const spawnRate=Math.max(25,60-cLevel*5);
-  if(cDropTimer>spawnRate){cDropTimer=0;spawnDrop(W);}
-
-  // update drops
-  const speed=2.5+cLevel*0.4;
-  for(let i=drops.length-1;i>=0;i--){
-    const d=drops[i];
-    d.y+=speed;
-    // draw
-    cCtx.font=`${d.r*1.8}px serif`;cCtx.textAlign='center';cCtx.textBaseline='middle';
-    cCtx.fillText(d.emoji,d.x,d.y);
-    // catch check
-    const bY=H-40;
-    if(d.y+d.r>bY&&d.y-d.r<bY+basket.h&&d.x>basket.x-basket.w/2&&d.x<basket.x+basket.w/2){
-      cScore+=Math.max(0,d.pts);
-      if(d.pts<0){cLives--;if(cLives<=0){endCatch();return;}}
-      cLevel=Math.floor(cScore/20)+1;
-      updateCatchHUD();
-      drops.splice(i,1);continue;
+  cSpawn += dt;
+  if (cSpawn > Math.max(420, 1000 - cLevel * 83)) { cSpawn = 0; spawnDrop(W); }
+  const speed = (2.5 + cLevel * 0.4) * k, bY = H - 40;
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i]; d.y += speed;
+    cCtx.font = `${d.r * 1.8}px serif`; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle'; cCtx.fillText(d.emoji, d.x, d.y);
+    if (d.y + d.r > bY && d.y - d.r < bY + basket.h && d.x > basket.x - basket.w / 2 && d.x < basket.x + basket.w / 2) {
+      if (d.pts < 0) { cLives--; updateCatchHUD(); if (cLives <= 0) { endCatch(); return; } }
+      else { cScore += d.pts; cLevel = Math.floor(cScore / 20) + 1; updateCatchHUD(); }
+      drops.splice(i, 1); continue;
     }
-    // missed
-    if(d.y>H+20){
-      if(d.pts>0){cLives--;updateCatchHUD();if(cLives<=0){endCatch();return;}}
-      drops.splice(i,1);
+    if (d.y > H + 20) {
+      if (d.pts > 0) { cLives--; updateCatchHUD(); if (cLives <= 0) { endCatch(); return; } }
+      drops.splice(i, 1);
     }
   }
-
-  // draw basket
-  const bY=H-40,bX=basket.x;
+  const bX = basket.x;
   cCtx.save();
-  const bg2=cCtx.createLinearGradient(bX-basket.w/2,bY,bX+basket.w/2,bY+basket.h);
-  bg2.addColorStop(0,'#c06030');bg2.addColorStop(1,'#8a3010');
-  cCtx.fillStyle=bg2;
-  cCtx.beginPath();cCtx.roundRect(bX-basket.w/2,bY,basket.w,basket.h,6);cCtx.fill();
-  cCtx.strokeStyle='rgba(255,255,255,.3)';cCtx.lineWidth=1.5;cCtx.stroke();
-  cCtx.fillStyle='rgba(255,255,255,.15)';
-  cCtx.fillRect(bX-basket.w/2+4,bY+3,basket.w-8,4);
+  const bg2 = cCtx.createLinearGradient(bX - basket.w / 2, bY, bX + basket.w / 2, bY + basket.h); bg2.addColorStop(0, '#c06030'); bg2.addColorStop(1, '#8a3010');
+  cCtx.fillStyle = bg2; rrect(bX - basket.w / 2, bY, basket.w, basket.h, 6); cCtx.fill();
+  cCtx.strokeStyle = 'rgba(255,255,255,.3)'; cCtx.lineWidth = 1.5; cCtx.stroke();
+  cCtx.fillStyle = 'rgba(255,255,255,.15)'; cCtx.fillRect(bX - basket.w / 2 + 4, bY + 3, basket.w - 8, 4);
   cCtx.restore();
-
-  catchRAF=requestAnimationFrame(catchLoop);
+  catchRAF = requestAnimationFrame(catchLoop);
 }
-
-function spawnDrop(W){
-  const r=Math.random();let cum=0;let type=DROP_TYPES[0];
-  for(const t of DROP_TYPES){cum+=t.prob;if(r<cum){type=t;break;}}
-  drops.push({x:20+Math.random()*(W-40),y:-20,r:16,...type});
+function spawnDrop(W) {
+  const i = pickWeighted(DROP_TYPES, t => t.prob);
+  drops.push({ x: 20 + Math.random() * (W - 40), y: -20, r: 16, ...DROP_TYPES[i] });
 }
-
-function updateCatchHUD(){
-  document.getElementById('cScore').textContent=cScore;
-  document.getElementById('cLives').textContent='❤️'.repeat(Math.max(0,cLives))+'🖤'.repeat(Math.max(0,3-cLives));
-  document.getElementById('cLevel').textContent=cLevel;
+function updateCatchHUD() {
+  $('cScore').textContent = cScore;
+  $('cLives').textContent = '❤️'.repeat(Math.max(0, cLives)) + '🖤'.repeat(Math.max(0, 3 - cLives));
+  $('cLevel').textContent = cLevel;
 }
-
-function endCatch(){
-  catchRunning=false;cancelAnimationFrame(catchRAF);
-  saveScore('catch',cScore);
-  const ov=document.getElementById('catchOverlay');ov.style.display='flex';
-  ov.innerHTML=`<div style="font-size:52px;margin-bottom:12px">💔</div>
-    <h3>Game Over!</h3>
-    <div class="score-big">${cScore}</div>
-    <p>Level ${cLevel} reached!</p>
-    <button class="btn-play" onclick="startCatch()">Try Again</button>
-    <button class="btn-play secondary" onclick="window.location.href='index.html'">Shop 🛍</button>`;
+function endCatch() {
+  catchRunning = false; cancelAnimationFrame(catchRAF);
+  if (cScore > 0) saveScore('catch', cScore);
+  const ov = $('catchOverlay'); ov.style.display = 'flex';
+  ov.innerHTML = `<div style="font-size:52px;margin-bottom:12px">💔</div><h3>Game over!</h3>
+    <div class="score-big">${cScore}</div><p>Level ${cLevel} reached</p>
+    <button class="btn-play" onclick="startCatch()">Try again</button>
+    <button class="btn-play secondary" onclick="window.location.href='index.html#shop'">Shop 🛍</button>`;
   loadLB('catch');
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && catchRunning) { cancelAnimationFrame(catchRAF); }
+  else if (!document.hidden && catchRunning) { cLast = 0; catchRAF = requestAnimationFrame(catchLoop); }
+});
 
-/* ══════════════════════════════════════════════
-   GAME 4: RESIN QUIZ
-══════════════════════════════════════════════ */
-const QUIZ_QUESTIONS=[
-  {q:"What does 'resin' refer to in art?",opts:["A type of paint","A synthetic or natural polymer used in crafting","A metal alloy","A printing technique"],ans:1},
-  {q:"Which of these is a popular resin art technique?",opts:["Decoupage","Shibori","Petri art","Batik"],ans:2},
-  {q:"What is the typical curing time for epoxy resin?",opts:["30 minutes","2–3 hours","24–72 hours","1 week"],ans:2},
-  {q:"What causes bubbles in resin art?",opts:["Too much pigment","Air trapped during mixing","Excess hardener","High humidity"],ans:1},
-  {q:"Which tool is used to pop bubbles in wet resin?",opts:["Hairdryer","Heat gun or torch","Fan","Vacuum"],ans:1},
-  {q:"What is the mixing ratio for most epoxy resins?",opts:["1:1 (resin to hardener)","3:1","2:1","4:1"],ans:0},
-  {q:"What should you wear when working with resin?",opts:["Just gloves","Gloves and goggles","Full hazmat suit","Nothing special"],ans:1},
-  {q:"Which pigment type works best with resin?",opts:["Alcohol ink or mica powder","Acrylic paint only","Oil paint","Watercolor"],ans:0},
-  {q:"Resin art is also known as?",opts:["Fluid art","Resin epoxy crafting","Both A and B","Neither"],ans:2},
-  {q:"What is a 'geode' resin art style inspired by?",opts:["Gemstones & crystals","Ocean waves","Flowers","Abstract painting"],ans:0},
+/* ═══════════════════════════════════════════════
+   GAME 4 · RESIN QUIZ  (10 random questions from a bigger pool, shuffled answers)
+═══════════════════════════════════════════════ */
+const QUIZ_POOL = [
+  { q: "What does 'resin' refer to in art?", o: ["A type of paint", "A synthetic or natural polymer used in crafting", "A metal alloy", "A printing technique"], a: 1 },
+  { q: "Which of these is a popular resin art technique?", o: ["Decoupage", "Shibori", "Petri art", "Batik"], a: 2 },
+  { q: "What is the typical curing time for epoxy resin?", o: ["30 minutes", "2–3 hours", "24–72 hours", "1 week"], a: 2 },
+  { q: "What causes bubbles in resin art?", o: ["Too much pigment", "Air trapped during mixing", "Excess hardener", "High humidity"], a: 1 },
+  { q: "Which tool is used to pop bubbles in wet resin?", o: ["Hairdryer", "Heat gun or torch", "Fan", "Vacuum"], a: 1 },
+  { q: "What is the mixing ratio for most epoxy resins?", o: ["1:1 (resin to hardener)", "3:1", "2:1", "4:1"], a: 0 },
+  { q: "What should you wear when working with resin?", o: ["Just gloves", "Gloves and goggles", "Full hazmat suit", "Nothing special"], a: 1 },
+  { q: "Which pigment type works best with resin?", o: ["Alcohol ink or mica powder", "Acrylic paint only", "Oil paint", "Watercolor"], a: 0 },
+  { q: "Resin art is also known as?", o: ["Fluid art", "Resin epoxy crafting", "Both A and B", "Neither"], a: 2 },
+  { q: "What is a 'geode' resin art style inspired by?", o: ["Gemstones & crystals", "Ocean waves", "Flowers", "Abstract painting"], a: 0 },
+  { q: "What cures UV resin in a few minutes?", o: ["Ultraviolet light", "Cold water", "Plain air", "Stirring faster"], a: 0 },
+  { q: "Which moulds release cured resin most easily?", o: ["Paper cups", "Silicone moulds", "Cardboard", "Wood"], a: 1 },
+  { q: "What can happen if resin and hardener are measured wrongly?", o: ["It turns into glass", "It may stay sticky and never cure fully", "It cures twice as fast", "Nothing at all"], a: 1 },
+  { q: "Why should you work with resin in a well-ventilated room?", o: ["To dry it faster", "To avoid breathing the fumes", "To make it shinier", "To stop it freezing"], a: 1 },
+  { q: "What is 'yellowing' in resin?", o: ["A deliberate dye technique", "Colour change that can come from sun exposure over time", "A type of mould", "A pigment name"], a: 1 },
+  { q: "Which of these is often set inside resin jewellery?", o: ["Dried flowers", "Ice cubes", "Fresh fruit", "Wet paper"], a: 0 },
+  { q: "What protects your table from resin drips?", o: ["A silicone mat or plastic sheet", "A tissue", "Nothing", "A wet cloth"], a: 0 },
+  { q: "What does 'pot life' mean?", o: ["How long a finished piece lasts", "How long mixed resin stays workable before it sets", "The size of the mixing pot", "The price per pot"], a: 1 },
 ];
-let qIdx=0,qScore=0,qStreak=0,qAnswered=false,qTimer=null,qTimeLeft=15;
+const QUIZ_LEN = 10, QUIZ_WIN = 8;
+let quiz = [], qIdx = 0, qScore = 0, qStreak = 0, qCorrect = 0, qAnswered = false, qTimer = null, qTimeLeft = 15, qBusy = false;
 
-function startQuiz(){
-  document.getElementById('quizOverlay').style.display='none';
-  qIdx=0;qScore=0;qStreak=0;
+function startQuiz() {
+  quiz = shuffle(QUIZ_POOL).slice(0, QUIZ_LEN).map(it => {
+    const opts = shuffle(it.o.map((t, i) => ({ t, ok: i === it.a })));
+    return { q: it.q, opts };
+  });
+  $('quizOverlay').style.display = 'none';
+  qIdx = 0; qScore = 0; qStreak = 0; qCorrect = 0; qBusy = false;
   showQuestion();
 }
-
-function showQuestion(){
-  if(qIdx>=QUIZ_QUESTIONS.length){endQuiz();return;}
-  qAnswered=false;qTimeLeft=15;
-  clearInterval(qTimer);
-  const q=QUIZ_QUESTIONS[qIdx];
-  document.getElementById('qNum').textContent=`Question ${qIdx+1} of ${QUIZ_QUESTIONS.length}`;
-  document.getElementById('qQuestion2').textContent=q.q;
-  document.getElementById('qFeedback').textContent='';
-  document.getElementById('qScore').textContent=qScore;
-  document.getElementById('qStreak').textContent='🔥'+qStreak;
-  document.getElementById('qQuestion').textContent=`${qIdx+1}/${QUIZ_QUESTIONS.length}`;
-  document.getElementById('qOptions').innerHTML=q.opts.map((o,i)=>
-    `<button class="quiz-option" onclick="answerQuiz(${i})">${o}</button>`
-  ).join('');
-  // timer
-  document.getElementById('qTimerFill').style.width='100%';
-  document.getElementById('qTimerFill').style.transition='none';
-  setTimeout(()=>{
-    document.getElementById('qTimerFill').style.transition=`width ${qTimeLeft}s linear`;
-    document.getElementById('qTimerFill').style.width='0%';
-  },50);
-  qTimer=setInterval(()=>{
-    qTimeLeft--;
-    if(qTimeLeft<=0){clearInterval(qTimer);if(!qAnswered)autoWrong();}
-  },1000);
+function showQuestion() {
+  if (qIdx >= quiz.length) { endQuiz(); return; }
+  qAnswered = false; qTimeLeft = 15; clearInterval(qTimer);
+  const q = quiz[qIdx];
+  $('qNum').textContent = `Question ${qIdx + 1} of ${quiz.length}`;
+  $('qQuestion2').textContent = q.q;
+  $('qFeedback').textContent = '';
+  $('qScore').textContent = qScore; $('qStreak').textContent = '🔥' + qStreak;
+  $('qQuestion').textContent = `${qIdx + 1}/${quiz.length}`;
+  $('qOptions').innerHTML = q.opts.map((o, i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${esc(o.t)}</button>`).join('');
+  const fill = $('qTimerFill'); fill.style.transition = 'none'; fill.style.width = '100%';
+  setTimeout(() => { fill.style.transition = `width ${qTimeLeft}s linear`; fill.style.width = '0%'; }, 50);
+  qTimer = setInterval(() => { qTimeLeft--; if (qTimeLeft <= 0) { clearInterval(qTimer); if (!qAnswered) autoWrong(); } }, 1000);
 }
-
-function answerQuiz(i){
-  if(qAnswered)return;
-  qAnswered=true;clearInterval(qTimer);
-  const q=QUIZ_QUESTIONS[qIdx];
-  const opts=document.querySelectorAll('.quiz-option');
-  if(i===q.ans){
+function answerQuiz(i) {
+  if (qAnswered) return;
+  qAnswered = true; clearInterval(qTimer);
+  const q = quiz[qIdx], opts = document.querySelectorAll('.quiz-option');
+  $('qTimerFill').style.transition = 'none';
+  if (q.opts[i].ok) {
     opts[i].classList.add('correct');
-    const pts=10+qStreak*2;
-    qScore+=pts;qStreak++;
-    document.getElementById('qFeedback').innerHTML=`<span style="color:#2ecc71">✓ Correct! +${pts}pts</span>`;
-  }else{
-    opts[i].classList.add('wrong');
-    opts[q.ans].classList.add('reveal');
-    qStreak=0;
-    document.getElementById('qFeedback').innerHTML=`<span style="color:#e74c3c">✗ Wrong!</span>`;
+    const pts = 10 + qStreak * 2; qScore += pts; qStreak++; qCorrect++;
+    $('qFeedback').innerHTML = `<span style="color:#2ecc71">✓ Correct! +${pts} pts</span>`;
+  } else {
+    opts[i].classList.add('wrong'); opts[q.opts.findIndex(o => o.ok)].classList.add('reveal'); qStreak = 0;
+    $('qFeedback').innerHTML = '<span style="color:#e74c3c">✗ Not quite</span>';
   }
-  setTimeout(()=>{qIdx++;showQuestion();},1200);
+  $('qScore').textContent = qScore;
+  setTimeout(() => { qIdx++; showQuestion(); }, 1200);
 }
-function autoWrong(){
-  qAnswered=true;qStreak=0;
-  const q=QUIZ_QUESTIONS[qIdx];
-  document.querySelectorAll('.quiz-option')[q.ans]?.classList.add('reveal');
-  document.getElementById('qFeedback').innerHTML=`<span style="color:#e74c3c">⏱ Time's up!</span>`;
-  setTimeout(()=>{qIdx++;showQuestion();},1200);
+function autoWrong() {
+  qAnswered = true; qStreak = 0;
+  const q = quiz[qIdx]; const ri = q.opts.findIndex(o => o.ok);
+  const els = document.querySelectorAll('.quiz-option'); if (els[ri]) els[ri].classList.add('reveal');
+  $('qFeedback').innerHTML = '<span style="color:#e74c3c">⏱ Time’s up!</span>';
+  setTimeout(() => { qIdx++; showQuestion(); }, 1200);
 }
-
-function endQuiz(){
-  const correct=Math.round(qScore/10);
-  saveScore('quiz',qScore);
-  const ov=document.getElementById('quizOverlay');ov.style.display='flex';
-  const won=qScore>=80;
-  ov.innerHTML=`<div style="font-size:52px;margin-bottom:8px">${won?'🎉':'🤓'}</div>
-    <h3>${won?'Quiz Master!':'Good Try!'}</h3>
-    <div class="score-big" style="font-size:40px">${qScore}</div>
-    <p>${won?'Amazing! You won a discount! 🎁':'Keep practicing!'}</p>
-    ${won?`<div style="background:rgba(255,255,255,.08);border:2px dashed var(--amber);border-radius:12px;padding:10px 20px;font-size:18px;font-weight:700;color:var(--amber);letter-spacing:3px;margin:12px 0;font-family:monospace">QUIZWIN</div>`:''}
-    <button class="btn-play" onclick="startQuiz()">Play Again</button>
-    <button class="btn-play secondary" onclick="window.location.href='index.html'">Shop 🛍</button>`;
+async function endQuiz() {
+  clearInterval(qTimer);
+  if (qScore > 0) saveScore('quiz', qScore);
+  const won = qCorrect >= QUIZ_WIN;
+  const ov = $('quizOverlay'); ov.style.display = 'flex';
+  const head = (emoji, title, extra) => `<div style="font-size:52px;margin-bottom:8px">${emoji}</div><h3>${title}</h3>
+    <div class="score-big" style="font-size:40px">${qScore}</div><p>${qCorrect} of ${quiz.length} correct</p>${extra}
+    <button class="btn-play" onclick="startQuiz()">Play again</button>
+    <button class="btn-play secondary" onclick="window.location.href='index.html#shop'">Shop 🛍</button>`;
+  if (!won) { ov.innerHTML = head('🤓', 'Good try!', `<p>Get ${QUIZ_WIN}+ right to win a discount — have another go!</p>`); loadLB('quiz'); return; }
+  ov.innerHTML = head('🎉', 'Quiz master!', '<p>Checking your reward…</p>');
+  let extra = '<p>Amazing score! 🌟</p>';
+  const live = LIVE && QUIZ_CODE && LIVE.has(QUIZ_CODE);
+  if (QUIZ_CODE && (live || !LIVE)) {
+    if (await playedToday('quizwin')) extra = '<p>Amazing! You’ve already earned today’s quiz reward — see “Your rewards” above. 🎁</p>';
+    else {
+      markPlayed('quizwin', { label: 'Quiz reward' }); saveScore('quizwin', 1);
+      const got = await issueCoupon(QUIZ_CODE);
+      const tpl = got.tpl || (LIVE && LIVE.get(QUIZ_CODE)) || null;
+      addReward({ code: got.code, label: (tpl && tpl.label) || 'Quiz reward', expires: got.expires, note: couponNote(tpl) });
+      extra = `<p>You won a discount! 🎁</p><div class="coupon-code" style="font-size:17px;padding:10px 16px">${esc(got.code)}</div>
+        <p style="font-size:11px;opacity:.6">${got.expires ? 'Valid till ' + fmtDate(got.expires) + ' · single use' : ''}${couponNote(tpl) ? ' · ' + esc(couponNote(tpl)) : ''}</p>
+        <button class="btn-copy" data-copy="${esc(got.code)}">Copy code 📋</button>`;
+    }
+  }
+  ov.innerHTML = head('🎉', 'Quiz master!', extra);
   loadLB('quiz');
 }
 
-/* ══════════════════════════════════════════════
-   GAME 5: COLOR MIX
-══════════════════════════════════════════════ */
-let cmTarget={r:128,g:128,b:128},cmScore=0,cmRound=1,cmBest=parseInt(localStorage.getItem('ra_cm_best')||'0');
+/* ═══════════════════════════════════════════════
+   GAME 5 · COLOR MIX  (10 rounds, then your score is saved once)
+═══════════════════════════════════════════════ */
+const CM_ROUNDS = 10;
+const CM_PALETTE = [
+  { r: 192, g: 96, b: 48 }, { r: 139, g: 69, b: 19 }, { r: 210, g: 180, b: 140 }, { r: 100, g: 149, b: 237 },
+  { r: 147, g: 112, b: 219 }, { r: 255, g: 182, b: 193 }, { r: 64, g: 224, b: 208 }, { r: 255, g: 165, b: 0 },
+  { r: 220, g: 20, b: 60 }, { r: 50, g: 205, b: 50 }, { r: 255, g: 215, b: 0 }, { r: 138, g: 43, b: 226 },
+];
+let cmTarget = CM_PALETTE[0], cmScore = 0, cmRound = 1, cmBest = parseInt(lsGet('ra_cm_best', '0'), 10) || 0, cmLock = false, cmTimer = null;
 
-function startColorMix(){
-  document.getElementById('colormixOverlay').style.display='none';
-  cmScore=0;cmRound=1;
-  document.getElementById('cmBest').textContent=cmBest;
+function startColorMix() {
+  clearTimeout(cmTimer);
+  $('colormixOverlay').style.display = 'none';
+  cmScore = 0; cmRound = 1; cmLock = false;
+  $('cmScore').textContent = 0; $('cmBest').textContent = cmBest;
   newColorRound();
 }
-
-function newColorRound(){
-  // resin-themed colors
-  const palette=[
-    {r:192,g:96,b:48},{r:139,g:69,b:19},{r:210,g:180,b:140},
-    {r:100,g:149,b:237},{r:147,g:112,b:219},{r:255,g:182,b:193},
-    {r:64,g:224,b:208},{r:255,g:165,b:0},{r:220,g:20,b:60},
-    {r:50,g:205,b:50},{r:255,g:215,b:0},{r:138,g:43,b:226},
-  ];
-  cmTarget=palette[Math.floor(Math.random()*palette.length)];
-  document.getElementById('targetSwatch').style.background=`rgb(${cmTarget.r},${cmTarget.g},${cmTarget.b})`;
-  document.getElementById('targetSwatch2').style.background=`rgb(${cmTarget.r},${cmTarget.g},${cmTarget.b})`;
-  // random starting sliders
-  document.getElementById('sliderR').value=Math.floor(Math.random()*256);
-  document.getElementById('sliderG').value=Math.floor(Math.random()*256);
-  document.getElementById('sliderB').value=Math.floor(Math.random()*256);
-  document.getElementById('colorResult').style.display='none';
-  document.getElementById('cmRound').textContent=cmRound;
-  updateCurrentColor();
+function newColorRound() {
+  cmTarget = CM_PALETTE[Math.floor(Math.random() * CM_PALETTE.length)];
+  const rgb = `rgb(${cmTarget.r},${cmTarget.g},${cmTarget.b})`;
+  $('targetSwatch').style.background = rgb; $('targetSwatch2').style.background = rgb;
+  ['R', 'G', 'B'].forEach(c => { $('slider' + c).value = Math.floor(Math.random() * 256); });
+  $('colorResult').style.display = 'none';
+  $('cmRound').textContent = cmRound + '/' + CM_ROUNDS;
+  cmLock = false; updateCurrentColor();
+}
+function updateCurrentColor() {
+  const r = +$('sliderR').value, g = +$('sliderG').value, b = +$('sliderB').value;
+  $('currentSwatch').style.background = `rgb(${r},${g},${b})`;
+  $('lblR').textContent = r; $('lblG').textContent = g; $('lblB').textContent = b;
+}
+function nextColorStep() {
+  if (cmRound >= CM_ROUNDS) { endColorMix(); return; }
+  cmRound++; newColorRound();
+}
+function skipColor() { if (cmLock) return; clearTimeout(cmTimer); nextColorStep(); }
+function checkColor() {
+  if (cmLock) return; cmLock = true;
+  const r = +$('sliderR').value, g = +$('sliderG').value, b = +$('sliderB').value;
+  const diff = Math.sqrt((r - cmTarget.r) ** 2 + (g - cmTarget.g) ** 2 + (b - cmTarget.b) ** 2);
+  const accuracy = Math.round((1 - diff / Math.sqrt(3 * 255 ** 2)) * 100);
+  const pts = accuracy >= 95 ? 50 : accuracy >= 85 ? 30 : accuracy >= 70 ? 15 : 5;
+  cmScore += pts; $('cmScore').textContent = cmScore;
+  const res = $('colorResult'); res.style.display = 'block';
+  if (accuracy >= 85) { res.className = 'color-result good'; res.textContent = `${accuracy}% match! +${pts} pts 🎨 Excellent!`; }
+  else if (accuracy >= 65) { res.className = 'color-result ok'; res.textContent = `${accuracy}% match! +${pts} pts — getting closer!`; }
+  else { res.className = 'color-result miss'; res.textContent = `${accuracy}% match · +${pts} pts — keep practising!`; }
+  cmTimer = setTimeout(nextColorStep, 1400);
+}
+function endColorMix() {
+  const newBest = cmScore > cmBest;
+  if (newBest) { cmBest = cmScore; lsSet('ra_cm_best', String(cmBest)); }
+  $('cmBest').textContent = cmBest;
+  if (cmScore > 0) saveScore('colormix', cmScore);
+  const ov = $('colormixOverlay'); ov.style.display = 'flex';
+  ov.innerHTML = `<div style="font-size:52px;margin-bottom:8px">${newBest ? '🏆' : '🎨'}</div><h3>${newBest ? 'New best!' : 'All done!'}</h3>
+    <div class="score-big" style="font-size:44px">${cmScore}</div><p>after ${CM_ROUNDS} rounds · best ${cmBest}</p>
+    <button class="btn-play" onclick="startColorMix()">Play again</button>
+    <button class="btn-play secondary" onclick="window.location.href='index.html#shop'">Shop 🛍</button>`;
+  loadLB('colormix');
 }
 
-function updateCurrentColor(){
-  const r=+document.getElementById('sliderR').value;
-  const g=+document.getElementById('sliderG').value;
-  const b=+document.getElementById('sliderB').value;
-  document.getElementById('currentSwatch').style.background=`rgb(${r},${g},${b})`;
-  document.getElementById('lblR').textContent=r;
-  document.getElementById('lblG').textContent=g;
-  document.getElementById('lblB').textContent=b;
-}
-
-function checkColor(){
-  const r=+document.getElementById('sliderR').value;
-  const g=+document.getElementById('sliderG').value;
-  const b=+document.getElementById('sliderB').value;
-  const diff=Math.sqrt((r-cmTarget.r)**2+(g-cmTarget.g)**2+(b-cmTarget.b)**2);
-  const maxDiff=Math.sqrt(3*255**2);
-  const accuracy=Math.round((1-diff/maxDiff)*100);
-  const pts=accuracy>=95?50:accuracy>=85?30:accuracy>=70?15:5;
-  cmScore+=pts;cmRound++;
-  if(cmScore>cmBest){cmBest=cmScore;localStorage.setItem('ra_cm_best',cmBest);document.getElementById('cmBest').textContent=cmBest;}
-  document.getElementById('cmScore').textContent=cmScore;
-  const res=document.getElementById('colorResult');
-  res.style.display='block';
-  if(accuracy>=85){res.className='color-result good';res.textContent=`${accuracy}% match! +${pts}pts 🎨 Excellent!`;}
-  else if(accuracy>=65){res.className='color-result ok';res.textContent=`${accuracy}% match! +${pts}pts — Getting closer!`;}
-  else{res.className='color-result miss';res.textContent=`${accuracy}% match — Keep practicing!`;}
-  saveScore('colormix',cmScore);
-  setTimeout(()=>newColorRound(),1500);
-}
-
-/* ══════════════════════════════════════════════
-   PRIZE MODAL
-══════════════════════════════════════════════ */
-let currentCoupon='';
-function showPrize(prize,source){
-  document.getElementById('prizeModal').style.display='flex';
-  document.getElementById('prizeEmoji').textContent=prize.emoji||'🎉';
-  document.getElementById('prizeName').textContent=prize.label||prize.text||'You won!';
-  document.getElementById('prizeDesc').textContent=prize.desc||prize.sub||'';
-  const code=prize.value||prize.code||'';
-  currentCoupon=code;
-  if(code){
-    document.getElementById('couponCode').style.display='block';
-    document.getElementById('couponCode').textContent=code;
-    document.getElementById('prizeCopyBtn').style.display='inline-block';
-  } else {
-    document.getElementById('couponCode').style.display='none';
-    document.getElementById('prizeCopyBtn').style.display='none';
+/* ═══════════════════════════════════════════════
+   Prize pop-up
+═══════════════════════════════════════════════ */
+let currentCoupon = '';
+function showPrize(prize, got) {
+  const isCoupon = prize.type === 'coupon' && prize.value;
+  const code = isCoupon ? ((got && got.code) || prize.value) : '';
+  currentCoupon = code;
+  $('prizeEmoji').textContent = prize.emoji || '🎉';
+  $('prizeName').textContent = isCoupon ? prize.label : (prize.type === 'none' ? 'Better luck next time!' : prize.label);
+  const tpl = got && got.tpl;
+  let desc = prize.desc || (isCoupon ? 'Use this code at checkout.' : 'Come back tomorrow for another try 🌙');
+  if (isCoupon) {
+    const bits = [];
+    if (got && got.expires) bits.push('Valid till ' + fmtDate(got.expires) + ' · single use');
+    const note = couponNote(tpl); if (note) bits.push(note);
+    if (bits.length) desc += '\n' + bits.join(' · ');
+    addReward({ code, label: prize.label, expires: got && got.expires, note: couponNote(tpl) });
   }
+  $('prizeDesc').textContent = desc; $('prizeDesc').style.whiteSpace = 'pre-line';
+  $('couponCode').style.display = isCoupon ? 'block' : 'none'; $('couponCode').textContent = code;
+  $('prizeCopyBtn').style.display = isCoupon ? 'inline-block' : 'none';
+  $('prizeShop').href = isCoupon ? 'index.html?coupon=' + encodeURIComponent(code) + '#shop' : 'index.html#shop';
+  $('prizeModal').classList.add('show');
 }
-function closePrize(){document.getElementById('prizeModal').style.display='none';}
-function copyCoupon(){
-  navigator.clipboard.writeText(currentCoupon).then(()=>showToast('Coupon copied! ✓','info')).catch(()=>{});
+function closePrize() { $('prizeModal').classList.remove('show'); }
+function copyCoupon() { copyText(currentCoupon).then(() => showToast('Coupon copied ✓', 'info')); }
+
+/* ═══════════════════════════════════════════════
+   Start-up
+═══════════════════════════════════════════════ */
+async function boot() {
+  drawWheel(); renderRewards();
+  await loadConfig();                 // admin prizes + live coupons
+  drawWheel();                        // redraw with the real prizes (this was missing before)
+  refreshSpinState();
+  scrInit = false;
+  const h = (location.hash || '').replace('#', '');
+  const tab = ['spin', 'scratch', 'catch', 'quiz', 'colormix'].includes(h) ? h : 'spin';
+  if (tab !== 'spin') { const b = document.querySelector(`.game-tab[data-game="${tab}"]`); if (b) switchGame(tab, b); }
+  else initScratch();
 }
+window.addEventListener('resize', debounce(() => { if (currentGame === 'catch' && !catchRunning) sizeCatch(); }, 150));
+window.addEventListener('auth:change', () => { refreshSpinState(); scrInit = false; if (currentGame === 'scratch') initScratch(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { drawWheel(); } catch (e) {} });
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-/* ── HELPERS ── */
-function escH(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.style.background=type==='error'?'#c0392b':type==='info'?'#2980b9':'var(--brown)';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
-
-/* ── INIT ── */
-window.addEventListener('load',()=>{
-  loadPrizesConfig();
-  drawWheel();
-  initScratch();
-  loadLB('spin');
-  // init catch canvas size
-  const cc=document.getElementById('catchCanvas');
-  const W=cc.parentElement.clientWidth;
-  cc.width=W;cc.height=Math.min(W*1.1,420);
-});
-window.addEventListener('resize',()=>{
-  drawWheel();
-  const cc=document.getElementById('catchCanvas');
-  const W=cc.parentElement.clientWidth;
-  cc.width=W;cc.height=Math.min(W*1.1,420);
-});
 </script>
 </body>
 </html>

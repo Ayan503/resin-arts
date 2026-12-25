@@ -3,14 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Community — Resin Aura By Priya</title>
+<title>Community — Resin Aura By Priya Chakraborty</title>
+<meta name="description" content="Share your handmade resin art moments, stories and photos with the Resin Aura community — Kolkata.">
+<link rel="canonical" href="https://ayan503.github.io/resin-arts/community.html">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234a3226'/%3E%3Cpath d='M32 10 50 32 32 54 14 32z' fill='%23e6a074'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Community — Resin Aura By Priya Chakraborty">
+<meta property="og:description" content="Share your handmade resin art moments, stories and photos.">
+<meta property="og:image" content="https://ayan503.github.io/resin-arts/uploads/Ocean%20frame.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <style>
 /* community page — header stays fixed like main page */
 
 /* ── STORY STRIP ── */
 .story-strip-wrap { background:#fff; border-bottom:1px solid var(--warm); padding:12px 0 10px; overflow:hidden; }
-.story-strip { display:flex; gap:14px; padding:0 16px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.story-strip { display:flex; gap:14px; max-width:1180px; margin:0 auto; padding:0 var(--gutter); overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 .story-strip::-webkit-scrollbar { display:none; }
 .story-item { display:flex; flex-direction:column; align-items:center; gap:5px; flex-shrink:0; scroll-snap-align:start; cursor:pointer; }
 .story-ring { width:64px; height:64px; border-radius:50%; padding:2.5px; background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); transition:transform .2s; position:relative; }
@@ -144,27 +156,14 @@
 .story-img-thumb { width:100%; border-radius:12px; max-height:180px; object-fit:cover; display:none; margin-bottom:10px; }
 .exp-note { font-size:11px; color:var(--muted); text-align:center; margin-top:10px; }
 
-/* ── NOTIFICATIONS ── */
-.notif-bell-btn { position:relative; background:none; border:none; font-size:22px; cursor:pointer; padding:4px; display:flex; align-items:center; }
-.notif-badge { position:absolute; top:-2px; right:-2px; background:#e74c3c; color:#fff; border-radius:50%; width:18px; height:18px; font-size:10px; font-weight:700; display:none; align-items:center; justify-content:center; font-family:'DM Sans',sans-serif; }
-.notif-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; opacity:0; pointer-events:none; transition:opacity .2s; }
-.notif-overlay.show { opacity:1; pointer-events:all; }
-.notif-panel { position:fixed; top:0; right:-100%; width:min(400px,100vw); height:100dvh; background:#fff; z-index:201; transition:right .3s ease; display:flex; flex-direction:column; box-shadow:-4px 0 24px rgba(0,0,0,.15); }
-.notif-panel.open { right:0; }
-.notif-panel-header { background:var(--brown); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
-.notif-panel-header h3 { color:#fff; font-family:'Playfair Display',serif; font-size:17px; }
-.notif-mark-all { background:rgba(255,255,255,.2); border:none; color:#fff; border-radius:16px; padding:6px 14px; font-size:12px; cursor:pointer; font-family:'DM Sans',sans-serif; }
-#notifList { flex:1; overflow-y:auto; }
-.notif-item { display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-bottom:1px solid var(--warm); transition:background .15s; }
-.notif-item.unread { background:#fffbf5; }
-.notif-item:hover { background:var(--cream); }
-.notif-av { position:relative; width:44px; height:44px; border-radius:50%; background:var(--warm); display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; color:var(--amber); font-family:'Playfair Display',serif; overflow:visible; flex-shrink:0; }
-.notif-av img { width:44px; height:44px; border-radius:50%; object-fit:cover; }
-.notif-type-icon { position:absolute; bottom:-2px; right:-4px; font-size:14px; line-height:1; }
-.notif-body { flex:1; }
-.notif-text { font-size:13px; color:var(--text); line-height:1.5; }
-.notif-time { font-size:11px; color:var(--muted); margin-top:3px; }
-.notif-dot { width:10px; height:10px; border-radius:50%; background:var(--amber); flex-shrink:0; margin-top:6px; }
+/* ── COMMUNITY TITLE BAR ── */
+.comm-bar { background:var(--brown); }
+.comm-bar-in { max-width:1180px; margin:0 auto; padding:8px var(--gutter); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.comm-bar b { font-family:var(--font-head); color:var(--cream); font-size:14px; font-weight:600; }
+.comm-bar span { font-size:12px; color:rgba(255,255,255,.6); }
+@media (max-width:520px){ .comm-bar span{ display:none; } }
+.post-img { cursor:zoom-in; }
+.story-strip-wrap { margin-top:0; }
 /* ── PROFILE PAGE ── */
 .profile-page { max-width:680px; margin:0 auto; padding:20px 16px 80px; }
 .profile-cover { height:160px; background:linear-gradient(135deg,var(--brown),var(--amber)); border-radius:16px; position:relative; margin-bottom:56px; }
@@ -187,34 +186,10 @@
 .profile-edit-form { background:#fff; border-radius:16px; padding:20px; border:1px solid var(--warm); margin-bottom:16px; box-shadow:var(--shadow); }
 </style>
 </head>
-<body>
+<body data-page="community">
 
-<!-- HEADER -->
-<header>
-  <div class="header-inner">
-    <a class="logo" href="index.html">Resin <span>Aura By Priya Chakraborty</span></a>
-    <div class="header-actions">
-      <div class="desktop-nav">
-        <a class="community-nav-link" href="index.html">🛍 Shop</a>
-        <a class="community-nav-link" href="games.html">🎮 Games</a>
-        <button class="notif-bell-btn" id="notifBellBtn" onclick="openNotifPanel()" title="Notifications">
-          🔔<span class="notif-badge" id="notifBadge"></span>
-        </button>
-        <button class="user-btn" id="userBtn" onclick="handleUserBtn()">Login</button>
-      </div>
-      <!-- Mobile: notif + hamburger -->
-      <button class="notif-bell-btn" id="notifBellBtnMobile" onclick="openNotifPanel()" style="display:none">
-        🔔<span class="notif-badge" id="notifBadgeMobile"></span>
-      </button>
-      <button class="hamburger-btn" onclick="openCommMenu()">☰</button>
-    </div>
-  </div>
-</header>
-<!-- COMMUNITY TITLE BAR -->
-<div style="background:var(--brown);padding:6px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)">
-  <span style="font-family:'Playfair Display',serif;color:var(--cream);font-size:13px;font-weight:600">🌸 Community</span>
-  <span style="font-size:11px;color:rgba(255,255,255,.5)">Share your Resin Aura moments</span>
-</div>
+<!-- (header, menu, login and notifications come from js/shell.js) -->
+<div class="comm-bar"><div class="comm-bar-in"><b>🌸 Community</b><span>Share your Resin Aura moments</span></div></div>
 
 <!-- STORY STRIP -->
 <div class="story-strip-wrap">
@@ -368,32 +343,11 @@
   </div>
 </div>
 
-<!-- AUTH MODAL -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal-box">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px"><h2>Welcome 👋</h2><button class="btn-close" onclick="closeAuth()">×</button></div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
-      <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
-    </div>
-    <div id="authContent"></div>
-  </div>
-</div>
-
-<div class="overlay" id="overlay" onclick="closeAllModals()"></div>
-<div class="toast" id="toast"></div>
-
-<!-- NOTIFICATION PANEL -->
-<div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
-<div class="notif-panel" id="notifPanel">
-  <div class="notif-panel-header">
-    <h3>🔔 Notifications</h3>
-    <button class="notif-mark-all" onclick="markAllReadBtn()">Mark all read</button>
-  </div>
-  <div id="notifList"></div>
-</div>
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/supabase.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/notifications.js"></script>
 <script>
@@ -401,7 +355,7 @@
 
 /* ══ DB ══ */
 const CDB = {
-  getPosts:         (limit=30,offset=0) => sb(`community_posts?select=id,author_email,author_name,author_avatar,text,likes,shares,comments_count,is_official,created_at&order=created_at.desc&limit=${limit}&offset=${offset}`),
+  getPosts:         (limit=30,offset=0) => sb(`community_posts?select=id,author_email,author_name,text,likes,shares,comments_count,is_official,created_at&order=created_at.desc&limit=${limit}&offset=${offset}`),
   getPostMedia:     (id)    => sb(`post_media?post_id=eq.${id}&select=image,video`),
   addPost:          (p)     => sb('community_posts',{method:'POST',body:JSON.stringify(p)}),
   deletePost:       (id)    => sb('community_posts?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'}),
@@ -409,7 +363,7 @@ const CDB = {
   getComments:      (pid)   => sb('community_comments?post_id=eq.'+pid+'&order=created_at.asc'),
   addComment:       (c)     => sb('community_comments',{method:'POST',body:JSON.stringify(c)}),
   deleteComment:    (id)    => sb('community_comments?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'}),
-  getStories:       ()      => sb('community_stories?select=id,author_email,author_name,author_avatar,type,text,bg_idx,likes,viewers,created_at,expires_at&expires_at=gt.'+encodeURIComponent(new Date().toISOString())+'&order=created_at.asc&limit=30'),
+  getStories:       ()      => sb('community_stories?select=id,author_email,author_name,type,text,bg_idx,likes,viewers,created_at,expires_at&expires_at=gt.'+encodeURIComponent(new Date().toISOString())+'&order=created_at.asc&limit=30'),
   getStoryImage:    (id)    => sb(`story_media?story_id=eq.${id}&select=image`),
   addStory:         (s)     => sb('community_stories',{method:'POST',body:JSON.stringify(s)}),
   deleteStory:      (id)    => sb('community_stories?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'}),
@@ -418,14 +372,17 @@ const CDB = {
   addStoryComment:  (c)     => sb('story_comments',{method:'POST',body:JSON.stringify(c)}),
   getProfilePosts:  (email) => sb('community_posts?author_email=eq.'+encodeURIComponent(email)+'&order=created_at.desc'),
   updateProfile:    (email,d) => sb('users?email=eq.'+encodeURIComponent(email),{method:'PATCH',body:JSON.stringify(d)}),
-  getUser:          (email) => sb('users?email=eq.'+encodeURIComponent(email)),
+  getUser:          (email) => sb('users?select=email,name,bio,avatar&email=eq.'+encodeURIComponent(email)),
 };
 
 /* ══ STATE ══ */
 let allPosts=[],allStories=[],storyGroups=[];
-let likedPosts  = JSON.parse(localStorage.getItem('ra_liked')||'{}');
-let likedStories= JSON.parse(localStorage.getItem('ra_liked_st')||'{}');
-let seenStories = JSON.parse(localStorage.getItem('ra_seen_st')||'{}');
+const lsGet=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){return {};}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+let likedPosts  = lsGet('ra_liked');
+let likedStories= lsGet('ra_liked_st');
+let seenStories = lsGet('ra_seen_st');
+let avatarMap = {};   // email -> avatar (loaded in one batched request, not stored on every row)
 let openComments= new Set();
 let postImg=null,postVideo=null,storyImg=null;
 let sgIdx=0,sIdx=0,stTimer=null,stPaused=false;
@@ -435,8 +392,17 @@ let currentProfileEmail=null;
 const BG=['linear-gradient(135deg,#5a3e2b,#c06c2d)','linear-gradient(135deg,#1a1a2e,#16213e)','linear-gradient(135deg,#2d7a4f,#1a4731)','linear-gradient(135deg,#7b2d8b,#4a0e5c)','linear-gradient(135deg,#c0392b,#7b241c)','linear-gradient(135deg,#2c3e50,#4ca1af)','linear-gradient(135deg,#f7971e,#ffd200)','linear-gradient(135deg,#ee0979,#ff6a00)'];
 
 /* ══ INIT ══ */
+const avOf=(email)=>avatarMap[String(email||'').toLowerCase()]||null;
+async function fillAvatars(rows){
+  const need=[...new Set(rows.map(r=>String(r.author_email||r.viewer_email||'').toLowerCase()).filter(e=>e&&!(e in avatarMap)))];
+  if(!need.length) return;
+  try{ (await DB.getAvatars(need)||[]).forEach(u=>{avatarMap[String(u.email).toLowerCase()]=u.avatar||null;}); }catch(e){}
+  need.forEach(e=>{ if(!(e in avatarMap)) avatarMap[e]=null; });
+}
+const avHtml=(email,name,fb)=>{const a=avOf(email)||fb||null;return a?`<img src="${esc(a)}" alt="" loading="lazy">`:esc(((name||'?')[0]||'?').toUpperCase());};
+
 async function initFeed(){
-  updateUserBtnUI(); updateMyAvatar(); buildBgPicker();
+  updateMyAvatar(); buildBgPicker();
   const s=getSession();
   document.getElementById('createPostCard').style.display=s?'block':'none';
   document.getElementById('loginPrompt').style.display=s?'none':'block';
@@ -447,7 +413,7 @@ function updateMyAvatar(){
   const s=getSession();
   ['myAvatar','myAvatar2'].forEach(id=>{
     const el=document.getElementById(id); if(!el) return;
-    el.innerHTML=s?.avatar?`<img src="${s.avatar}" alt="">`:s?.name?s.name[0].toUpperCase():'?';
+    el.innerHTML=s?.avatar?`<img src="${esc(s.avatar)}" alt="">`:s?.name?esc(s.name[0].toUpperCase()):'?';
   });
   const nd=document.getElementById('myNameDisplay');
   if(nd&&s) nd.textContent=s.name||s.email;
@@ -456,13 +422,14 @@ function updateMyAvatar(){
 /* ══ STORIES LOAD ══ */
 async function loadStories(){
   try{ allStories=await CDB.getStories(); }catch(e){ allStories=[]; }
+  await fillAvatars(allStories);
   renderStoryStrip();
 }
 
 function groupByAuthor(stories){
   const map=new Map();
   stories.forEach(s=>{
-    if(!map.has(s.author_email)) map.set(s.author_email,{email:s.author_email,name:s.author_name,avatar:s.author_avatar,items:[]});
+    if(!map.has(s.author_email)) map.set(s.author_email,{email:s.author_email,name:s.author_name,avatar:avOf(s.author_email),items:[]});
     map.get(s.author_email).items.push(s);
   });
   return [...map.values()];
@@ -477,7 +444,7 @@ function renderStoryStrip(){
   if(me){
     const myGrp=storyGroups.find(g=>g.email===me.email);
     const hasStory=!!myGrp;
-    const av=me.avatar?`<img src="${me.avatar}" alt="">`:me.name?me.name[0].toUpperCase():'?';
+    const av=me.avatar?`<img src="${esc(me.avatar)}" alt="">`:me.name?esc(me.name[0].toUpperCase()):'?';
     html+=`<div class="story-item" onclick="${hasStory?`openStoryViewer(${storyGroups.indexOf(myGrp)})`:'openStoryModal()'}">
       <div class="story-ring ${hasStory?'my-story':'add-new'}">
         <div class="story-ring-inner">${av}</div>
@@ -490,7 +457,7 @@ function renderStoryStrip(){
   storyGroups.forEach((grp,idx)=>{
     if(me&&grp.email===me.email) return;
     const allSeen=grp.items.every(s=>seenStories[s.id]);
-    const av=grp.avatar?`<img src="${grp.avatar}" alt="">`:grp.name?grp.name[0].toUpperCase():'?';
+    const av=grp.avatar?`<img src="${esc(grp.avatar)}" alt="">`:grp.name?esc(grp.name[0].toUpperCase()):'?';
     html+=`<div class="story-item" onclick="openStoryViewer(${idx})">
       <div class="story-ring ${allSeen?'seen':''}"><div class="story-ring-inner">${av}</div></div>
       <span class="story-name ${allSeen?'muted':''}">${escH(grp.name?.split(' ')[0]||'User')}</span>
@@ -587,7 +554,7 @@ async function showStory(){
 
   // mark seen + record viewer
   seenStories[st.id]=true;
-  localStorage.setItem('ra_seen_st',JSON.stringify(seenStories));
+  lsSet('ra_seen_st',seenStories);
   recordStoryView(st,me);
 
   // progress bars
@@ -597,7 +564,7 @@ async function showStory(){
 
   // header
   const avEl=document.getElementById('svAvatar');
-  avEl.innerHTML=grp.avatar?`<img src="${grp.avatar}" alt="">`:grp.name?grp.name[0].toUpperCase():'?';
+  avEl.innerHTML=avHtml(grp.email,grp.name,grp.avatar);
   document.getElementById('svName').textContent=grp.name||'User';
   document.getElementById('svTime').textContent=timeAgo(st.created_at);
 
@@ -673,12 +640,12 @@ async function toggleStoryLike(){
   const was=!!likedStories[st.id];
   const nl=Math.max(0,(st.likes||0)+(was?-1:1));
   was?delete likedStories[st.id]:likedStories[st.id]=true;
-  localStorage.setItem('ra_liked_st',JSON.stringify(likedStories));
+  lsSet('ra_liked_st',likedStories);
   st.likes=nl;
   const lb=document.getElementById('stLikeBtn');
   lb.className='story-like-btn'+(!was?' liked':'');
   lb.innerHTML=!was?'❤️ Liked':'🤍 Like';
-  document.getElementById('stLikeCount').textContent=nl>0?nl+' likes':'';
+  document.getElementById('stLikeCount').textContent=nl>0?plur(nl,'like'):'';
   try{
     await CDB.patchStory(st.id,{likes:nl});
     if(!was) createNotif(st.author_email,'like_story',{ref_id:st.id,ref_type:'story',message:'liked your story'});
@@ -697,9 +664,10 @@ async function loadStoryComments(sid){
   const list=document.getElementById('storyCommentsList'); if(!list) return;
   try{
     const cs=await CDB.getStoryComments(sid);
+    await fillAvatars(cs);
     if(!cs.length){list.innerHTML='<div style="text-align:center;padding:16px;color:rgba(255,255,255,.4);font-size:13px">No comments yet</div>';return;}
     list.innerHTML=cs.map(c=>{
-      const av=c.author_avatar?`<img src="${c.author_avatar}" alt="">`:c.author_name?c.author_name[0].toUpperCase():'?';
+      const av=avHtml(c.author_email,c.author_name,c.author_avatar);
       return `<div class="story-comment-item">
         <div class="story-comment-av">${av}</div>
         <div class="story-comment-bubble">
@@ -723,7 +691,7 @@ async function sendStoryComment(){
   document.getElementById('stCommentInput').value='';
   document.getElementById('stCommentInput2').value='';
   try{
-    await CDB.addStoryComment({story_id:st.id,author_email:me.email,author_name:me.name||me.email,author_avatar:me.avatar||null,text:txt,created_at:new Date().toISOString()});
+    await CDB.addStoryComment({story_id:st.id,author_email:me.email,author_name:me.name||me.email,author_avatar:null,text:txt,created_at:new Date().toISOString()});
     createNotif(st.author_email,'comment_story',{ref_id:st.id,ref_type:'story',message:'commented on your story: "'+txt.substring(0,40)+'"'});
     await loadStoryComments(st.id);
     showToast('Replied! ✓');
@@ -742,7 +710,7 @@ async function recordStoryView(st,me){
         story_id:st.id,
         viewer_email:me.email,
         viewer_name:me.name||me.email,
-        viewer_avatar:me.avatar||null,
+        viewer_avatar:null,
         viewed_at:new Date().toISOString()
       })});
     }
@@ -758,11 +726,12 @@ async function openViewersPanel(){
   list.innerHTML='<div style="text-align:center;padding:20px;color:rgba(255,255,255,.4);font-size:13px">⏳ Loading...</div>';
   try{
     const viewers=await sb('story_viewers?story_id=eq.'+st.id+'&order=viewed_at.asc');
+    await fillAvatars(viewers||[]);
     if(!viewers||!viewers.length){
       list.innerHTML='<div style="text-align:center;padding:20px;color:rgba(255,255,255,.4);font-size:13px">No viewers yet 👁</div>';
     } else {
       list.innerHTML=viewers.map(v=>{
-        const av=v.viewer_avatar?`<img src="${v.viewer_avatar}" alt="">`:v.viewer_name?v.viewer_name[0].toUpperCase():'?';
+        const av=avHtml(v.viewer_email,v.viewer_name,v.viewer_avatar);
         return `<div class="story-viewer-item">
           <div class="story-viewer-item-av">${av}</div>
           <div><div class="story-viewer-item-name">${escH(v.viewer_name||v.viewer_email)}</div><div class="story-viewer-item-time">${timeAgo(v.viewed_at)}</div></div>
@@ -800,11 +769,11 @@ function closeStoryModal(){document.getElementById('storyModal').classList.remov
 function switchStTab(t){stTab=t;document.getElementById('stTabPhoto').classList.toggle('active',t==='photo');document.getElementById('stTabText').classList.toggle('active',t==='text');document.getElementById('stPhotoPane').style.display=t==='photo'?'block':'none';document.getElementById('stTextPane').style.display=t==='text'?'block':'none';}
 function buildBgPicker(){document.getElementById('bgPicker').innerHTML=BG.map((g,i)=>`<div class="bg-swatch ${i===0?'on':''}" style="background:${g}" onclick="selBgFn(${i})"></div>`).join('');}
 function selBgFn(i){selBg=i;document.querySelectorAll('.bg-swatch').forEach((el,j)=>el.classList.toggle('on',i===j));}
-function handleStoryImg(input){const f=input.files[0];if(!f)return;if(f.size>3*1024*1024){alert('Max 3MB');return;}const r=new FileReader();r.onload=e=>{storyImg=e.target.result;const th=document.getElementById('stImgThumb');th.src=storyImg;th.style.display='block';document.getElementById('stUploadArea').style.display='none';};r.readAsDataURL(f);}
+async function handleStoryImg(input){const f=input.files[0];if(!f)return;if(!/^image\//.test(f.type)){showToast('Please choose an image','error');input.value='';return;}try{storyImg=await compressImage(f,{max:1080,quality:.82});}catch(e){showToast('Could not read that photo','error');return;}const th=document.getElementById('stImgThumb');th.src=storyImg;th.style.display='block';document.getElementById('stUploadArea').style.display='none';}
 async function submitStory(){
   const s=getSession();if(!s){openAuth();return;}
   const btn=document.getElementById('stSubmitBtn');
-  let data={author_email:s.email,author_name:s.name||s.email,author_avatar:s.avatar||null,likes:0,viewers:'[]',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+86400000).toISOString()};
+  let data={author_email:s.email,author_name:s.name||s.email,author_avatar:null,likes:0,viewers:'[]',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+86400000).toISOString()};
   let stImgForMedia=null;
   if(stTab==='photo'){
     if(!storyImg){showToast('Choose a photo','error');return;}
@@ -829,7 +798,7 @@ async function submitStory(){
 
 /* ══ POSTS ══ */
 async function loadPosts(){
-  try{allPosts=await CDB.getPosts();renderFeed();}
+  try{allPosts=await CDB.getPosts();await fillAvatars(allPosts);renderFeed();}
   catch(e){document.getElementById('feedContainer').innerHTML=`<div class="feed-empty"><div class="icon">⚠️</div><p>${escH(e.message)}</p></div>`;}
 }
 
@@ -852,7 +821,7 @@ async function lazyLoadPostMedia(post){
     if(!bodyEl) return;
     let mediaH='';
     if(video) mediaH=`<video class="post-img" src="${video}" controls playsinline preload="metadata" style="background:#000"></video>`;
-    else if(image) mediaH=`<img class="post-img" src="${image}" alt="" onclick="openImgViewer('${image.replace(/'/g,"\'")}')">`;
+    else if(image) mediaH=`<img class="post-img" src="${image}" alt="Post photo" loading="lazy">`;
     const existing=bodyEl.querySelector('.post-img,.post-img-placeholder');
     if(existing) existing.remove();
     if(mediaH) bodyEl.insertAdjacentHTML('beforeend',mediaH);
@@ -861,17 +830,18 @@ async function lazyLoadPostMedia(post){
 
 function renderPost(post){
   const s=getSession(),isLiked=!!likedPosts[post.id];
-  const av=post.author_avatar?`<img src="${post.author_avatar}" alt="">`:post.author_name?post.author_name[0].toUpperCase():'?';
+  const av=avHtml(post.author_email,post.author_name);
+  const who=jsq(post.author_email);
   let mediaH='';
   if(post.video) mediaH=`<video class="post-img" src="${post.video}" controls playsinline preload="metadata" style="background:#000"></video>`;
-  else if(post.image) mediaH=`<img class="post-img" src="${post.image}" alt="" onclick="openImgViewer('${post.image.replace(/'/g,"\\'")}')">`;
+  else if(post.image) mediaH=`<img class="post-img" src="${post.image}" alt="Post photo" loading="lazy">`;
   const isOwn=s&&s.email===post.author_email;
   const openC=openComments.has(post.id);
   return `<div class="post-card" id="post-${post.id}">
     <div class="post-header">
-      <div class="post-avatar" style="cursor:pointer" onclick="openProfile('${escH(post.author_email)}','${escH(post.author_name||'')}','${escH(post.author_avatar||'')}')">${av}</div>
+      <div class="post-avatar" style="cursor:pointer" onclick="openProfileEnc('${who}')">${av}</div>
       <div class="post-meta">
-        <div class="post-author" style="cursor:pointer" onclick="openProfile('${escH(post.author_email)}','${escH(post.author_name||'')}','${escH(post.author_avatar||'')}')">${escH(post.author_name||'User')}</div>
+        <div class="post-author" style="cursor:pointer" onclick="openProfileEnc('${who}')">${escH(post.author_name||'User')}</div>
         <div class="post-time">${timeAgo(post.created_at)}</div>
       </div>
       ${isOwn?`<button class="post-delete-btn" onclick="deletePost('${post.id}')">🗑</button>`:''}
@@ -881,9 +851,9 @@ function renderPost(post){
       ${mediaH}
     </div>
     <div class="post-stats">
-      <span id="lc-${post.id}">${post.likes||0} likes</span>
-      <span style="cursor:pointer;margin-left:auto" onclick="toggleComments('${post.id}')">${post.comments_count||0} comments</span>
-      <span>${post.shares||0} shares</span>
+      <span id="lc-${post.id}">${plur(post.likes||0,'like')}</span>
+      <span style="cursor:pointer;margin-left:auto" onclick="toggleComments('${post.id}')">${plur(post.comments_count||0,'comment')}</span>
+      <span>${plur(post.shares||0,'share')}</span>
     </div>
     <div class="post-actions">
       <button class="post-action-btn ${isLiked?'liked':''}" id="lb-${post.id}" onclick="toggleLike('${post.id}')">
@@ -895,11 +865,11 @@ function renderPost(post){
     <div class="comments-section" id="cs-${post.id}" style="${openC?'':'display:none'}">
       <div id="cl-${post.id}"><div style="text-align:center;padding:12px;color:var(--muted);font-size:13px">⏳</div></div>
       ${s?`<div class="comment-input-row">
-        <div class="comment-avatar">${s.avatar?`<img src="${s.avatar}" alt="">`:s.name?s.name[0].toUpperCase():'?'}</div>
+        <div class="comment-avatar">${s.avatar?`<img src="${esc(s.avatar)}" alt="">`:s.name?esc(s.name[0].toUpperCase()):'?'}</div>
         <input class="comment-input" id="ci-${post.id}" placeholder="Write a comment..." maxlength="500"
           onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendComment('${post.id}');}">
         <button class="comment-send-btn" onclick="sendComment('${post.id}')">➤</button>
-      </div>`:`<div style="text-align:center;padding:10px;font-size:13px;color:var(--muted)"><a href="#" onclick="openAuth();return false" style="color:var(--amber)">Login</a> to comment</div>`}
+      </div>`:`<div style="text-align:center;padding:10px;font-size:13px;color:var(--muted)"><a href="#" onclick="openAuth();return false" style="color:var(--amber);font-weight:600">Login</a> to comment</div>`}
     </div>
   </div>`;
 }
@@ -908,11 +878,11 @@ async function toggleLike(pid){
   const p=allPosts.find(x=>x.id==pid);if(!p)return;
   const was=!!likedPosts[pid],nl=Math.max(0,(p.likes||0)+(was?-1:1));
   was?delete likedPosts[pid]:likedPosts[pid]=true;
-  localStorage.setItem('ra_liked',JSON.stringify(likedPosts));
+  lsSet('ra_liked',likedPosts);
   p.likes=nl;
   const lb=document.getElementById('lb-'+pid),lc=document.getElementById('lc-'+pid);
   if(lb){lb.classList.toggle('liked',!was);lb.innerHTML=(!was?'❤️':'🤍')+' Like';}
-  if(lc)lc.textContent=nl+' likes';
+  if(lc)lc.textContent=plur(nl,'like');
   try{
     await CDB.patchPost(pid,{likes:nl});
     if(!was){
@@ -934,15 +904,16 @@ async function loadComments(pid){
   const el=document.getElementById('cl-'+pid);if(!el)return;
   try{
     const cs=await CDB.getComments(pid),s=getSession();
+    await fillAvatars(cs);
     // auto-fix count mismatch
     const actualCount=cs.length;
     const p=allPosts.find(x=>x.id==pid);
     const statEl=document.querySelector('#post-'+pid+' .post-stats span:nth-child(2)');
-    if(statEl) statEl.textContent=actualCount+' comments';
+    if(statEl) statEl.textContent=plur(actualCount,'comment');
     if(p&&p.comments_count!==actualCount){p.comments_count=actualCount;CDB.patchPost(pid,{comments_count:actualCount}).catch(()=>{});}
     if(!cs.length){el.innerHTML='<div style="text-align:center;padding:12px;color:var(--muted);font-size:13px">No comments yet 💬</div>';return;}
     el.innerHTML=cs.map(c=>{
-      const av=c.author_avatar?`<img src="${c.author_avatar}" alt="">`:c.author_name?c.author_name[0].toUpperCase():'?';
+      const av=avHtml(c.author_email,c.author_name,c.author_avatar);
       const canDel=s&&s.email===c.author_email;
       return `<div class="comment-item" id="cm-${c.id}">
         <div class="comment-avatar">${av}</div>
@@ -966,7 +937,7 @@ async function sendComment(pid){
   const inp=document.getElementById('ci-'+pid),txt=inp?.value.trim();
   if(!txt)return; inp.value=''; inp.disabled=true;
   try{
-    await CDB.addComment({post_id:pid,author_email:s.email,author_name:s.name||s.email,author_avatar:s.avatar||null,text:txt,created_at:new Date().toISOString()});
+    await CDB.addComment({post_id:pid,author_email:s.email,author_name:s.name||s.email,author_avatar:null,text:txt,created_at:new Date().toISOString()});
     // notify post author
     const commentedPost=allPosts.find(x=>x.id==pid);
     if(commentedPost) createNotif(commentedPost.author_email,'comment_post',{ref_id:pid,ref_type:'post',message:'commented on your post: "'+txt.substring(0,40)+'"'});
@@ -976,7 +947,7 @@ async function sendComment(pid){
     if(p)p.comments_count=nc;
     await CDB.patchPost(pid,{comments_count:nc}).catch(()=>{});
     const el=document.querySelector(`#post-${pid} .post-stats span:nth-child(2)`);
-    if(el)el.textContent=nc+' comments';
+    if(el)el.textContent=plur(nc,'comment');
     await loadComments(pid); showToast('Comment posted ✓');
   }catch(e){showToast('Error','error');console.error(e);}
   finally{if(inp)inp.disabled=false;}
@@ -991,7 +962,7 @@ async function deleteComment(cid,pid){
     if(p)p.comments_count=nc;
     await CDB.patchPost(pid,{comments_count:nc}).catch(()=>{});
     const el=document.querySelector(`#post-${pid} .post-stats span:nth-child(2)`);
-    if(el)el.textContent=nc+' comments';
+    if(el)el.textContent=plur(nc,'comment');
     await loadComments(pid); showToast('Deleted');
   }catch(e){showToast('Error','error');}
 }
@@ -1000,7 +971,7 @@ async function sharePost(pid){
   const p=allPosts.find(x=>x.id==pid),url=location.href.split('?')[0]+'?post='+pid;
   try{
     if(navigator.share)await navigator.share({title:'Resin Aura Community',text:p?.text||'',url});
-    else{await navigator.clipboard.writeText(url);showToast('Link copied ✓','info');}
+    else{await copyText(url);showToast('Link copied ✓','info');}
     if(p){const ns=(p.shares||0)+1;p.shares=ns;await CDB.patchPost(pid,{shares:ns});createNotif(p.author_email,'share_post',{ref_id:pid,ref_type:'post',message:'shared your post'});}
   }catch(e){}
 }
@@ -1018,8 +989,8 @@ async function deletePost(pid){
 /* post create */
 function openPostModal(t){const s=getSession();if(!s){openAuth();return;}document.getElementById('postModal').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('postTextarea').focus();if(t==='photo')document.getElementById('postImgInput').click();}
 function closePostModal(){document.getElementById('postModal').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('postTextarea').value='';postImg=null;postVideo=null;document.getElementById('imgPreviewWrap').style.display='none';try{document.getElementById('postImgPreview').src='';}catch(e){}}
-function handlePostImg(input){const f=input.files[0];if(!f)return;if(f.size>5*1024*1024){alert('Max 5MB');return;}const r=new FileReader();r.onload=e=>{postImg=e.target.result;postVideo=null;document.getElementById('imgPreviewWrap').innerHTML=`<img id="postImgPreview" src="${postImg}" alt="Preview" style="width:100%;border-radius:10px;max-height:220px;object-fit:cover"><button class="remove-img-btn" onclick="removePostImg()">×</button>`;document.getElementById('imgPreviewWrap').style.display='block';};r.readAsDataURL(f);}
-function handlePostVideo(input){const f=input.files[0];if(!f)return;if(f.size>30*1024*1024){alert('Max 30MB');input.value='';return;}const r=new FileReader();r.onload=e=>{postVideo=e.target.result;postImg=null;document.getElementById('imgPreviewWrap').innerHTML=`<video src="${postVideo}" controls style="width:100%;border-radius:10px;max-height:220px;background:#000"></video><button class="remove-img-btn" onclick="removePostVideo()">×</button>`;document.getElementById('imgPreviewWrap').style.display='block';};r.readAsDataURL(f);}
+async function handlePostImg(input){const f=input.files[0];if(!f)return;if(!/^image\//.test(f.type)){showToast('Please choose an image','error');input.value='';return;}try{postImg=await compressImage(f,{max:1280,quality:.82});}catch(e){showToast('Could not read that photo','error');return;}postVideo=null;document.getElementById('imgPreviewWrap').innerHTML=`<img id="postImgPreview" src="${postImg}" alt="Preview" style="width:100%;border-radius:10px;max-height:220px;object-fit:cover"><button class="remove-img-btn" onclick="removePostImg()">×</button>`;document.getElementById('imgPreviewWrap').style.display='block';}
+function handlePostVideo(input){const f=input.files[0];if(!f)return;if(f.size>20*1024*1024){showToast('Video is too large — please keep it under 20 MB','error');input.value='';return;}const r=new FileReader();r.onload=e=>{postVideo=e.target.result;postImg=null;document.getElementById('imgPreviewWrap').innerHTML=`<video src="${postVideo}" controls style="width:100%;border-radius:10px;max-height:220px;background:#000"></video><button class="remove-img-btn" onclick="removePostVideo()">×</button>`;document.getElementById('imgPreviewWrap').style.display='block';};r.readAsDataURL(f);}
 function removePostImg(){postImg=null;document.getElementById('imgPreviewWrap').style.display='none';document.getElementById('postImgInput').value='';}
 function removePostVideo(){postVideo=null;document.getElementById('imgPreviewWrap').style.display='none';document.getElementById('postVideoInput').value='';}
 async function submitPost(){
@@ -1028,7 +999,7 @@ async function submitPost(){
   if(!txt&&!postImg&&!postVideo){showToast('Add text, photo, or video!','error');return;}
   const btn=document.getElementById('submitPostBtn');btn.disabled=true;btn.textContent='Posting...';
   try{
-    const newPost = await CDB.addPost({author_email:s.email,author_name:s.name||s.email,author_avatar:s.avatar||null,text:txt||null,likes:0,shares:0,comments_count:0,created_at:new Date().toISOString()});
+    const newPost = await CDB.addPost({author_email:s.email,author_name:s.name||s.email,author_avatar:null,text:txt||null,likes:0,shares:0,comments_count:0,created_at:new Date().toISOString()});
     // store media separately
     if((postImg||postVideo) && newPost && newPost[0]){
       await sb('post_media',{method:'POST',body:JSON.stringify({post_id:newPost[0].id,image:postImg||null,video:postVideo||null})}).catch(()=>{});
@@ -1040,6 +1011,7 @@ async function submitPost(){
 }
 
 /* ══ PROFILE ══ */
+function openProfileEnc(enc){ openProfile(unjsq(enc)); }
 async function openProfile(email,name,avatar){
   currentProfileEmail=email;
   document.getElementById('feedView').style.display='none';
@@ -1073,10 +1045,10 @@ async function renderProfile(email,name,avatar){
     userData=uRes?.[0]||null; posts=pRes||[];
   }catch(e){}
 
-  const displayName=userData?.name||name||email;
-  const displayAvatar=userData?.avatar||avatar||null;
+  const displayName=userData?.name||name||(email||'').split('@')[0];
+  const displayAvatar=userData?.avatar||avatar||avOf(email)||null;
   const bio=userData?.bio||'';
-  const avHTML=displayAvatar?`<img src="${displayAvatar}" alt="">`:displayName?displayName[0].toUpperCase():'?';
+  const avHTML=displayAvatar?`<img src="${esc(displayAvatar)}" alt="">`:displayName?esc(displayName[0].toUpperCase()):'?';
   const likeCount=posts.reduce((a,p)=>a+(p.likes||0),0);
 
   container.innerHTML=`
@@ -1188,84 +1160,49 @@ async function saveBio(){
 function triggerDpUpload(){document.getElementById('dpInput')?.click();}
 async function uploadDp(input){
   const f=input.files[0];if(!f)return;
-  if(f.size>2*1024*1024){alert('Max 2MB for profile photo');return;}
-  const r=new FileReader();
-  r.onload=async e=>{
-    const b64=e.target.result;
-    const me=getSession();if(!me)return;
-    try{
-      await CDB.updateProfile(me.email,{avatar:b64});
-      // update session
-      saveSession({...me,avatar:b64});
-      updateMyAvatar();
-      showToast('Profile photo updated ✓');
-      await renderProfile(me.email,me.name,b64);
-    }catch(e){showToast('Error uploading','error');}
-  };
-  r.readAsDataURL(f);
+  if(!/^image\//.test(f.type)){showToast('Please choose an image','error');return;}
+  const me=getSession();if(!me)return;
+  try{
+    const b64=await compressImage(f,{max:256,quality:.85});
+    await CDB.updateProfile(me.email,{avatar:b64});
+    saveSession({...me,avatar:b64});
+    avatarMap[String(me.email).toLowerCase()]=b64;
+    updateMyAvatar(); updateUserBtn();
+    showToast('Profile photo updated ✓');
+    await renderProfile(me.email,me.name,b64);
+  }catch(e){showToast('Could not save the photo — please try again','error');}
 }
 
 /* ══ UTILS ══ */
 function openImgViewer(s){if(!s)return;document.getElementById('imgViewerSrc').src=s;document.getElementById('imgViewerModal').classList.add('show');}
 function closeImgViewer(){document.getElementById('imgViewerModal').classList.remove('show');}
-function openAuth(){document.getElementById('authModal').classList.add('show');document.getElementById('overlay').classList.add('show');switchTab('login');}
-function closeAuth(){document.getElementById('authModal').classList.remove('show');document.getElementById('overlay').classList.remove('show');}
-function closeAllModals(){['authModal','postModal','storyModal','imgViewerModal'].forEach(id=>document.getElementById(id)?.classList.remove('show'));document.getElementById('overlay').classList.remove('show');}
-function switchTab(t){document.getElementById('tabLogin').classList.toggle('active',t==='login');document.getElementById('tabRegister').classList.toggle('active',t==='register');document.getElementById('authContent').innerHTML=t==='login'?loginForm():registerForm();}
-function loginForm(){return`<div class="form-group"><label>Email</label><input type="email" id="lEmail" placeholder="your@email.com"></div><div class="form-group"><label>Password</label><input type="password" id="lPass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"></div><button class="btn-primary" onclick="doLogin()">Login</button>`;}
-function registerForm(){return`<div class="form-group"><label>Name</label><input type="text" id="rName" placeholder="Your name"></div><div class="form-group"><label>Email</label><input type="email" id="rEmail" placeholder="your@email.com"></div><div class="form-group"><label>Password</label><input type="password" id="rPass" placeholder="Min. 6 chars"></div><button class="btn-primary" onclick="doRegister()">Create Account</button>`;}
-async function doLogin(){const e=document.getElementById('lEmail').value.trim().toLowerCase(),p=document.getElementById('lPass').value;if(!e||!p){showToast('Fill all fields','error');return;}try{const u=await DB.findUser(e);if(!u||u.password!==p){showToast('Wrong email or password','error');return;}saveSession({email:u.email,name:u.name,avatar:u.avatar||null});closeAuth();showToast('Welcome back, '+(u.name||'friend')+'! 👋');initFeed();}catch(err){showToast('Error. Try again.','error');}}
-async function doRegister(){const n=document.getElementById('rName').value.trim(),e=document.getElementById('rEmail').value.trim().toLowerCase(),p=document.getElementById('rPass').value;if(!n||!e||!p){showToast('Fill all fields','error');return;}if(p.length<6){showToast('Min 6 chars','error');return;}try{const ex=await DB.findUser(e);if(ex){showToast('Email already registered','error');return;}await DB.addUser({email:e,password:p,name:n,created_at:new Date().toISOString()});saveSession({email:e,name:n,avatar:null});closeAuth();showToast('Welcome, '+n+'! 🎉');initFeed();}catch(err){showToast('Error. Try again.','error');}}
-function updateUserBtnUI(){const s=getSession(),btn=document.getElementById('userBtn');if(btn)btn.textContent=s?(s.name||'Me'):'Login';}
-function handleUserBtn(){const s=getSession();if(s){if(confirm('Logged in as '+(s.name||s.email)+'\n\nLogout?')){saveSession(null);showToast('Logged out');closeProfile();initFeed();}}else openAuth();}
+function closeAllModals(){ closeAll(); }
+const plur=(n,w)=>n+' '+w+(n===1?'':'s');
 function timeAgo(iso){if(!iso)return'';const m=Math.floor((Date.now()-new Date(iso))/60000);if(m<1)return'Just now';if(m<60)return m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';const d=Math.floor(h/24);if(d<7)return d+'d ago';return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
 function escH(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function showToast(msg,type='success'){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.style.background=type==='error'?'#c0392b':type==='info'?'#2980b9':'var(--brown)';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 
-async function markAllReadBtn(){
-  const me=getSession(); if(!me) return;
-  try{await NDB.markAllRead(me.email);await loadNotifs(me.email);updateNotifBadge(me.email);}catch(e){}
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(stPaused)resumeStory();closeStoryViewer();closeAllModals();}});
-
-initFeed().then(()=>{
-  const s=getSession();
-  if(s) startNotifPolling();
+/* tap a photo → full-size viewer (one delegated listener, no huge inline handlers) */
+document.addEventListener('click',e=>{
+  const im=e.target.closest&&e.target.closest('img.post-img');
+  if(im) openImgViewer(im.currentSrc||im.src);
 });
-</script>
-<!-- COMMUNITY MOBILE MENU -->
-<div class="mobile-menu-overlay" id="commOverlay" onclick="closeCommMenu()"></div>
-<div class="mobile-menu" id="commMenu">
-  <div class="mobile-menu-header">
-    <span class="mobile-menu-title">🌿 Menu</span>
-    <button class="mobile-menu-close" onclick="closeCommMenu()">✕</button>
-  </div>
-  <div class="mobile-menu-body">
-    <a class="mobile-menu-item" href="index.html"><span class="mi-icon">🛍</span><span class="mi-label">Shop</span></a>
-    <a class="mobile-menu-item" href="games.html"><span class="mi-icon">🎮</span><span class="mi-label">Games</span></a>
-    <button class="mobile-menu-item" onclick="openNotifPanel();closeCommMenu()"><span class="mi-icon">🔔</span><span class="mi-label">Notifications</span><span class="mi-badge" id="commNotifBadge" style="display:none">!</span></button>
-    <button class="mobile-menu-item" onclick="handleUserBtn();closeCommMenu()"><span class="mi-icon">👤</span><span class="mi-label" id="commUserLabel">Login</span></button>
-  </div>
-</div>
-<script>
-function openCommMenu(){
-  document.getElementById('commMenu').classList.add('open');
-  document.getElementById('commOverlay').classList.add('open');
-  document.body.style.overflow='hidden';
-  const s=getSession?getSession():null;
-  const lbl=document.getElementById('commUserLabel');
-  if(lbl)lbl.textContent=s?(s.name||'My Account'):'Login / Register';
+/* sign in / out from the shared header → refresh this page's state */
+window.addEventListener('auth:change',()=>{ closeProfile(); initFeed(); });
+
+/* deep links: ?post=ID  ?story=ID  ?me=1  #notifications */
+async function handleDeepLink(){
+  const q=new URLSearchParams(location.search);
+  try{
+    if(q.get('post')) await focusPost(q.get('post'));
+    else if(q.get('story')) await focusStory(q.get('story'));
+    else if(q.get('me')){ if(getSession()) openMyProfile(); else openAuth(); }
+    else if(location.hash==='#notifications'){ if(getSession()) openNotifPanel(); else openAuth(); }
+  }catch(e){}
 }
-function closeCommMenu(){
-  document.getElementById('commMenu').classList.remove('open');
-  document.getElementById('commOverlay').classList.remove('open');
-  document.body.style.overflow='';
+function boot(){
+  initFeed().then(()=>{ handleDeepLink(); });
 }
-// show mobile notif on small screens
-if(window.innerWidth<=600){
-  const mb=document.getElementById('notifBellBtnMobile');
-  if(mb)mb.style.display='flex';
-}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 </script>
 </body>
 </html>

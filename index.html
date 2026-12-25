@@ -2,261 +2,246 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Resin Aura By Priya by Priya — Handmade resin jewellery, home décor, frames & gifts. Custom orders welcome.">
-<title>Resin Aura By Priya — Handmade with Love</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resin Aura By Priya Chakraborty — Handmade Resin Art, Jewellery &amp; Gifts in Kolkata</title>
+<meta name="description" content="Handmade resin jewellery, photo frames, home décor, keychains and personalised gifts by Priya Chakraborty, Kolkata. Every piece is made to order — custom orders welcome. Pay by UPI or on delivery.">
+<link rel="canonical" href="https://ayan503.github.io/resin-arts/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234a3226'/%3E%3Cpath d='M32 10 50 32 32 54 14 32z' fill='%23e6a074'/%3E%3Cpath d='M32 10 50 32H14z' fill='%23fbe7d6'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Resin Aura By Priya Chakraborty">
+<meta property="og:title" content="Resin Aura By Priya Chakraborty — Handmade Resin Art">
+<meta property="og:description" content="Handmade resin jewellery, frames, home décor &amp; personalised gifts — made to order in Kolkata. Custom orders welcome.">
+<meta property="og:url" content="https://ayan503.github.io/resin-arts/">
+<meta property="og:image" content="https://ayan503.github.io/resin-arts/uploads/Ocean%20frame.jpeg">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resin Aura By Priya Chakraborty — Handmade Resin Art">
+<meta name="twitter:description" content="Handmade resin jewellery, frames, home décor &amp; personalised gifts — made to order in Kolkata.">
+<meta name="twitter:image" content="https://ayan503.github.io/resin-arts/uploads/Ocean%20frame.jpeg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Store",
+      "@id": "https://ayan503.github.io/resin-arts/#store",
+      "name": "Resin Aura By Priya Chakraborty",
+      "description": "Handmade resin jewellery, photo frames, home décor, keychains and personalised gifts. Made to order, custom orders welcome.",
+      "url": "https://ayan503.github.io/resin-arts/",
+      "image": "https://ayan503.github.io/resin-arts/uploads/Ocean%20frame.jpeg",
+      "telephone": "+919330392779",
+      "priceRange": "₹₹",
+      "address": { "@type": "PostalAddress", "streetAddress": "Durganagar, Cantonment", "addressLocality": "Kolkata", "addressRegion": "West Bengal", "addressCountry": "IN" },
+      "geo": { "@type": "GeoCoordinates", "latitude": 22.64985, "longitude": 88.40762 },
+      "paymentAccepted": "UPI, Cash on delivery",
+      "currenciesAccepted": "INR"
+    },
+    { "@type": "WebSite", "name": "Resin Aura By Priya Chakraborty", "url": "https://ayan503.github.io/resin-arts/" }
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-page="home">
 
-<!-- ── HEADER ── -->
-<header>
-  <div class="header-inner">
-    <a class="logo" href="#top">Resin <span>Aura By Priya Chakraborty</span></a>
-    <div class="header-actions">
-      <!-- Desktop nav -->
-      <div class="desktop-nav">
-        <a class="community-nav-link" href="community.html">🌸 Community</a>
-        <a class="community-nav-link" href="games.html">🎮 Games</a>
-        <button class="user-btn" id="userBtn" onclick="handleUserBtn()">Login</button>
-      </div>
-      <!-- Cart always visible -->
-      <button class="btn-icon" onclick="openCart()" aria-label="Cart">
-        🛒<span class="cart-badge" id="cartBadge">0</span>
-      </button>
-      <!-- Mobile hamburger -->
-      <button class="hamburger-btn" onclick="openMobileMenu()" aria-label="Menu">☰</button>
-    </div>
-  </div>
-</header>
+<header class="site-header" id="siteHeader"></header>
 
-<!-- ── MOBILE MENU ── -->
-<div class="mobile-menu-overlay" id="mobileOverlay" onclick="closeMobileMenu()"></div>
-<div class="mobile-menu" id="mobileMenu">
-  <div class="mobile-menu-header">
-    <span class="mobile-menu-title">🌿 Menu</span>
-    <button class="mobile-menu-close" onclick="closeMobileMenu()">✕</button>
-  </div>
-  <div class="mobile-menu-body">
-    <a class="mobile-menu-item" href="community.html">
-      <span class="mi-icon">🌸</span>
-      <span class="mi-label">Community</span>
-    </a>
-    <a class="mobile-menu-item" href="games.html">
-      <span class="mi-icon">🎮</span>
-      <span class="mi-label">Games</span>
-    </a>
-    <button class="mobile-menu-item" id="mobileUserBtn" onclick="handleMobileUserBtn()">
-      <span class="mi-icon">👤</span>
-      <span class="mi-label" id="mobileUserLabel">Login / Register</span>
-    </button>
-    <button class="mobile-menu-item" onclick="openCart();closeMobileMenu()">
-      <span class="mi-icon">🛒</span>
-      <span class="mi-label">My Cart</span>
-      <span class="mi-badge" id="mobileCartBadge" style="display:none">0</span>
-    </button>
-    <a class="mobile-menu-item" href="community.html#notifications" onclick="closeMobileMenu()">
-      <span class="mi-icon">🔔</span>
-      <span class="mi-label">Notifications</span>
-    </a>
-  </div>
-</div>
+<div class="announce" id="announceBar" hidden></div>
 
 <!-- ── HERO ── -->
 <section class="hero" id="top">
-  <div class="hero-content">
-    <h1>Handcrafted with <em>Love & Resin</em></h1>
-    <p>Unique, custom-made resin art pieces — jewellery, home décor, frames & gifts. Every piece is made with heart, just for you.</p>
-    <div class="hero-badges">
-      <span class="badge">✨ 100% Handmade</span>
-      <span class="badge">🎁 Custom Orders</span>
-      <span class="badge">🚀 Made to Order</span>
-      <span class="badge">💛 With Love</span>
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="hero-eyebrow">✦ Handmade in Kolkata</div>
+      <h1>Handcrafted with <em>love &amp; resin</em></h1>
+      <p class="lead">Unique, custom-made resin art — jewellery, photo frames, home décor and gifts. Every piece is made to order, with heart, just for you.</p>
+      <div class="hero-cta">
+        <a class="btn-hero primary" href="#shop">Shop the collection →</a>
+        <a class="btn-hero ghost" href="https://wa.me/919330392779?text=Hi%20Priya!%20I'd%20like%20a%20custom%20resin%20piece." target="_blank" rel="noopener">💬 Custom order</a>
+      </div>
+      <div class="hero-badges">
+        <span class="badge">✨ 100% handmade</span>
+        <span class="badge">🎁 Gift-ready</span>
+        <span class="badge">💛 Made with love</span>
+      </div>
+    </div>
+    <div class="hero-collage" aria-hidden="true">
+      <div class="hc a"><img src="uploads/Ocean%20frame.jpeg" alt="" width="520" height="520" fetchpriority="high" decoding="async"></div>
+      <div class="hc b"><img src="uploads/Resin_Wall_Clock.jpeg" alt="" width="400" height="400" decoding="async"></div>
+      <div class="hc c"><img src="uploads/Dried%20Flower%20Resin%20Frame.jpeg" alt="" width="400" height="400" decoding="async"></div>
     </div>
   </div>
 </section>
 
-<!-- ── CATEGORY BAR ── -->
-<div class="cat-bar"><div class="cat-inner" id="catBar"></div></div>
-
-<!-- ── SEARCH ── -->
-<div class="search-bar">
-  <div class="search-wrap">
-    <span class="search-icon">🔍</span>
-    <input type="text" class="search-input" id="searchInput" placeholder="Search products, categories..." oninput="renderProducts()">
-  </div>
-</div>
-
-<!-- ── PRODUCTS ── -->
-<section class="products-section">
-  <div class="section-title" id="sectionTitle">All Products</div>
-  <div class="products-grid" id="productsGrid">
-    <div class="no-products"><div style="font-size:44px;margin-bottom:12px">⏳</div><p>Loading products...</p></div>
+<!-- ── TRUST STRIP ── -->
+<section class="trust" aria-label="Why shop with us">
+  <div class="trust-inner">
+    <div class="trust-item"><span class="ti">🖐️</span><div>100% handmade<small>Each piece is unique</small></div></div>
+    <div class="trust-item"><span class="ti">🎨</span><div>Custom orders<small>Names, colours, sizes</small></div></div>
+    <div class="trust-item"><span class="ti">⏳</span><div>Made to order<small>Ready in about 5–7 days</small></div></div>
+    <div class="trust-item"><span class="ti">📱</span><div>Pay your way<small>UPI or on delivery</small></div></div>
   </div>
 </section>
 
-<!-- ── ABOUT SECTION ── -->
+<main id="shop">
+  <!-- ── CATEGORY BAR ── -->
+  <div class="cat-bar"><div class="cat-wrap"><div class="cat-inner" id="catBar" role="tablist" aria-label="Product categories"></div></div></div>
+
+  <!-- ── SEARCH + SORT ── -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+      <input type="search" class="search-input" id="searchInput" placeholder="Search frames, jewellery, keychains…" autocomplete="off" aria-label="Search products">
+      <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+    </div>
+    <select class="sort-select" id="sortSelect" aria-label="Sort products">
+      <option value="default">Featured</option>
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+      <option value="az">Name: A–Z</option>
+    </select>
+  </div>
+
+  <!-- ── PRODUCTS ── -->
+  <section class="products-section" aria-label="Products">
+    <div class="section-head">
+      <h2 class="section-title" id="sectionTitle">All products</h2>
+      <span class="section-sub" id="resultCount"></span>
+    </div>
+    <div class="products-grid" id="productsGrid" aria-live="polite">
+      <div class="skel-card"><div class="skel s-img"></div><div class="skel s-l"></div><div class="skel s-l short"></div></div>
+      <div class="skel-card"><div class="skel s-img"></div><div class="skel s-l"></div><div class="skel s-l short"></div></div>
+      <div class="skel-card"><div class="skel s-img"></div><div class="skel s-l"></div><div class="skel s-l short"></div></div>
+      <div class="skel-card"><div class="skel s-img"></div><div class="skel s-l"></div><div class="skel s-l short"></div></div>
+    </div>
+    <noscript><p style="padding:20px;text-align:center">Please enable JavaScript to browse the shop, or message us on <a href="https://wa.me/919330392779">WhatsApp</a>.</p></noscript>
+  </section>
+</main>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <h2>How ordering works</h2>
+    <p class="sub">Simple, personal and made just for you</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Choose &amp; order</h3><p>Pick your piece, add any custom details like a name or colour, and place the order.</p></div>
+      <div class="step"><div class="n">2</div><h3>Pay as you like</h3><p>Pay by UPI now (optional advance) or choose pay on delivery.</p></div>
+      <div class="step"><div class="n">3</div><h3>Handcrafted</h3><p>We confirm within 24 hours, then handcraft your piece in about 5–7 days.</p></div>
+      <div class="step"><div class="n">4</div><h3>Delivered to you</h3><p>Delivery charges depend on your location and are confirmed before dispatch.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
 <section class="about-section" id="about">
   <div class="about-inner">
     <div style="text-align:center">
-      <div class="about-avatar">🎨</div>
+      <div class="about-avatar" aria-hidden="true">🎨</div>
       <div class="about-stats">
-        <div class="about-stat"><div class="num" id="productCount">...</div><div class="lbl">Products</div></div>
+        <div class="about-stat"><div class="num" id="productCount">30+</div><div class="lbl">Products</div></div>
         <div class="about-stat"><div class="num">100%</div><div class="lbl">Handmade</div></div>
-        <div class="about-stat"><div class="num">❤️</div><div class="lbl">With Love</div></div>
+        <div class="about-stat"><div class="num">❤️</div><div class="lbl">With love</div></div>
       </div>
     </div>
     <div class="about-text">
       <h2>Hi, I'm <span>Priya</span> 👋</h2>
-      <div class="about-tagline">✨ "Where every drop of resin tells a story"</div>
+      <div class="about-tagline">✨ “Where every drop of resin tells a story”</div>
       <p>Welcome to my little world of resin art! I handcraft each piece with passion and precision — from delicate jewellery to stunning home décor. Every item is unique, made to order, and created with love.</p>
       <p>Whether you're looking for a personal gift, a home accent, or something custom — I'd love to create something special just for you!</p>
-     <div class="about-location">
-
-    <iframe 
-    src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d2189.3930815962476!2d88.40761784226767!3d22.649851524583667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1778393486513!5m2!1sen!2sin"
-    width="100%"
-    height="240"
-    style="border:0;border-radius:16px;"
-    allowfullscreen=""
-    loading="lazy"
-    referrerpolicy="no-referrer-when-downgrade">
-    </iframe>
-
-  <div style="margin-top:10px;font-size:14px;color:var(--muted)">
-    📍 Near Dum Dum Cantonment, Kolkata
-  </div>
-
-</div>
+      <div class="about-map">
+        <iframe title="Map showing our location near Dum Dum Cantonment, Kolkata" src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d2189.3930815962476!2d88.40761784226767!3d22.649851524583667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sin!4v1778393486513!5m2!1sen!2sin" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="cap">📍 Near Dum Dum Cantonment, Kolkata</div>
       </div>
       <div class="about-contact">
-        <a class="contact-btn whatsapp" href="https://wa.me/919330392779?text=Hi%20Priya!%20I%20saw%20your%20Resin%20Arts%20website%20and%20I'm%20interested%20in%20placing%20an%20order." target="_blank">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <a class="contact-btn whatsapp" href="https://wa.me/919330392779?text=Hi%20Priya!%20I%20saw%20your%20Resin%20Aura%20website%20and%20I'm%20interested%20in%20placing%20an%20order." target="_blank" rel="noopener" onclick="trackEvent('click','whatsapp')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
           WhatsApp
         </a>
-        <a class="contact-btn phone" href="tel:+919330392779">
-          📞 Call Us
-        </a>
+        <a class="contact-btn phone" href="tel:+919330392779" onclick="trackEvent('click','call')">📞 Call us</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── REVIEWS SECTION ── -->
+<!-- ── REVIEWS ── -->
 <section class="reviews-section" id="reviewsSection">
   <div class="reviews-inner">
     <div class="reviews-header">
       <div>
         <h2 class="reviews-title">What our customers say 💬</h2>
-        <div id="avgRating" class="avg-rating">⭐ Loading...</div>
+        <div id="avgRating" class="avg-rating">Loading reviews…</div>
       </div>
-      <button class="btn-write-review" onclick="openReviewModal()">✍️ Write a Review</button>
+      <button class="btn-write-review" onclick="openReviewModal()">✍️ Write a review</button>
     </div>
     <div class="reviews-grid" id="reviewsGrid">
-      <div style="text-align:center;padding:40px;color:var(--muted);grid-column:1/-1"><div style="font-size:40px">⏳</div></div>
+      <div class="skel" style="height:150px"></div><div class="skel" style="height:150px"></div><div class="skel" style="height:150px"></div>
     </div>
   </div>
 </section>
 
-<!-- REVIEW MODAL -->
-<div class="modal-overlay" id="reviewModal">
-  <div class="modal-box" id="reviewModalBox"></div>
-</div>
-
 <!-- ── FOOTER ── -->
 <footer>
-  <strong>Resin Aura</strong> by Priya Chakraborty<br>
-  Handmade with love 💛 | Durganagar, Cantonment, Kolkata<br>
-  <small>Delivery charges applicable based on location • Custom orders welcome</small>
+  <div class="footer-grid">
+    <div>
+      <div class="brand">Resin <span>Aura</span> By Priya Chakraborty</div>
+      <p>Handmade with love 💛<br>Durganagar, Cantonment, Kolkata<br>Delivery charges apply based on location. Custom orders welcome.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a href="#shop">Shop</a>
+      <a href="community.html">🌸 Community</a>
+      <a href="games.html">🎮 Games &amp; offers</a>
+      <a href="#reviewsSection">Reviews</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <a href="https://wa.me/919330392779" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="tel:+919330392779">+91 93303 92779</a>
+      <a href="#about">About Priya</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© <span id="yr">2026</span> Resin Aura By Priya Chakraborty. All rights reserved.</div>
 </footer>
 
-<!-- ── OVERLAY ── -->
-<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<a class="wa-fab" href="https://wa.me/919330392779?text=Hi%20Priya!%20I%20have%20a%20question%20about%20Resin%20Aura." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" onclick="trackEvent('click','whatsapp-fab')">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
 
 <!-- ── CART DRAWER ── -->
-<div class="drawer" id="cartDrawer">
-  <div class="drawer-header">
-    <h2>🛒 Your Cart</h2>
-    <button class="btn-close" onclick="closeCart()">×</button>
-  </div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-header"><h2>🛒 Your cart</h2><button class="btn-close" onclick="closeCart()" aria-label="Close cart">×</button></div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-footer" id="cartFooter" style="display:none">
     <div class="cart-total"><span>Subtotal</span><span id="cartTotal">₹0</span></div>
-    <div class="cart-delivery-note">🚚 Delivery charges based on location — confirmed before dispatch</div>
-    <button class="btn-checkout" onclick="checkoutCart()">Place Order →</button>
+    <div class="cart-delivery-note">🚚 Delivery charges depend on your location — confirmed before dispatch</div>
+    <button class="btn-checkout" onclick="checkoutCart()">Checkout →</button>
   </div>
-</div>
+</aside>
 
-<!-- ── ORDER MODAL ── -->
-<div class="modal-overlay" id="orderModal">
-  <div class="modal-box" id="orderModalBox"></div>
-</div>
+<!-- ── MODALS ── -->
+<div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-label="Product details"><div class="modal-box detail" id="detailModalBox"></div></div>
+<div class="modal-overlay" id="orderModal" role="dialog" aria-modal="true" aria-label="Checkout" data-nobackdrop><div class="modal-box wide" id="orderModalBox"></div></div>
+<div class="modal-overlay" id="reviewModal" role="dialog" aria-modal="true" aria-label="Write a review"><div class="modal-box" id="reviewModalBox"></div></div>
+<div class="modal-overlay" id="trackModal" role="dialog" aria-modal="true" aria-label="My orders"><div class="modal-box tracking-box" id="trackModalBox"></div></div>
+<div class="modal-overlay" id="profileModal" role="dialog" aria-modal="true" aria-label="My account"><div class="modal-box tracking-box" id="profileModalBox"></div></div>
 
-<!-- ── AUTH MODAL ── -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal-box">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h2>Welcome 👋</h2>
-      <button class="btn-close" onclick="closeAuth()">×</button>
-    </div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
-      <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
-    </div>
-    <div id="authContent"></div>
-  </div>
-</div>
-
-<!-- ── PRODUCT DETAIL MODAL ── -->
-<div class="modal-overlay" id="detailModal">
-  <div class="modal-box" id="detailModalBox"></div>
-</div>
-
-<!-- ── ORDER TRACKING MODAL ── -->
-<div class="modal-overlay" id="trackModal">
-  <div class="modal-box tracking-box" id="trackModalBox"></div>
-</div>
-
-<!-- ── PROFILE MODAL ── -->
-<div class="modal-overlay" id="profileModal">
-  <div class="modal-box tracking-box" id="profileModalBox"></div>
-</div>
-
-<!-- ── TOAST ── -->
-<div class="toast" id="toast"></div>
-
-<!-- ── SCRIPTS (order matters) ── -->
+<!-- header, menu, auth, notifications, toast are injected by js/shell.js -->
 <script src="js/supabase.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/notifications.js"></script>
 <script src="js/main.js"></script>
 <script src="js/reviews.js"></script>
-
-<script>
-function openMobileMenu(){
-  document.getElementById('mobileMenu').classList.add('open');
-  document.getElementById('mobileOverlay').classList.add('open');
-  document.body.style.overflow='hidden';
-  // sync user button
-  const s=getSession?getSession():null;
-  const lbl=document.getElementById('mobileUserLabel');
-  if(lbl) lbl.textContent=s?(s.name||'My Account'):'Login / Register';
-  // sync cart badge
-  const cb=document.getElementById('mobileCartBadge');
-  const mainBadge=document.getElementById('cartBadge');
-  if(cb&&mainBadge){
-    const n=parseInt(mainBadge.textContent)||0;
-    cb.textContent=n; cb.style.display=n?'inline':'none';
-  }
-}
-function closeMobileMenu(){
-  document.getElementById('mobileMenu').classList.remove('open');
-  document.getElementById('mobileOverlay').classList.remove('open');
-  document.body.style.overflow='';
-}
-function handleMobileUserBtn(){
-  closeMobileMenu();
-  handleUserBtn();
-}
-</script>
 </body>
 </html>

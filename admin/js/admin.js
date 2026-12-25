@@ -1,1243 +1,754 @@
 'use strict';
-let allProducts=[], allOrders=[], adminCreds=null;
+/* ═══════════════════════════════════════════════════════════
+   ADMIN PANEL — core
+   (login · dashboard · products · orders · reviews · coupons ·
+    traffic · settings/payments).  Community, media, games and
+    broadcasts live in admin-community.js
+═══════════════════════════════════════════════════════════ */
+let allProducts = [], allOrders = [], adminCreds = null;
+const knownOrderIds = new Set();
 
-/* ── CREDS ── */
-async function loadAdminCreds(){
-  try{
-    const r=await DB.getAdminCreds();
-    const o={}; r.forEach(x=>o[x.key]=x.value);
-    adminCreds={id:o.admin_id||'admin',password:o.admin_password||'resign123'};
-  }catch(e){adminCreds={id:'admin',password:'resign123'};}
+/* ── tiny helpers ── */
+const $ = (id) => document.getElementById(id);
+const escAdm = (s) => s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const dtShort = (iso) => { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+const dShort = (iso) => { try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }); } catch (e) { return ''; } };
+const kbOf = (dataUrl) => Math.round(String(dataUrl || '').length * 0.75 / 1024);
+const readFileB64 = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = (e) => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
+const tableMissing = (e) => /42P01|PGRST205|relation .* does not exist|Could not find the table/i.test(String(e && e.message));
+const colMissing = (e) => /42703|PGRST204|column .* does not exist|Could not find the .* column/i.test(String(e && e.message));
+const SETUP_HINT = 'Run <b>OVERHAUL_SETUP.sql</b> in the Supabase SQL Editor first (see the instructions that came with this update), then reload.';
+
+/* draw an image (File or data-URL) smaller and return a data-URL */
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function shrinkImage(src, { max = 1000, quality = .82, mime = 'image/jpeg' } = {}) {
+  const url = typeof src === 'string' ? src : await readFileB64(src);
+  const img = await loadImg(url);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if (mime === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+  ctx.drawImage(img, 0, 0, w, h);
+  return c.toDataURL(mime, quality);
 }
 
-/* ── LOGIN / SESSION ── */
-async function doAdminLogin(){
-  const id=document.getElementById('adminId').value.trim();
-  const pass=document.getElementById('adminPass').value;
-  if(!adminCreds) await loadAdminCreds();
-  if(id===adminCreds.id && pass===adminCreds.password){
-    saveAdminSess(true); showAdminApp();
-  }else{
-    document.getElementById('loginErr').style.display='block';
-    setTimeout(()=>document.getElementById('loginErr').style.display='none',3000);
-  }
+/* phones show tables as cards — give every cell its column heading to display as a label */
+function labelTables() {
+  document.querySelectorAll('.main table').forEach(t => {
+    t.classList.add('rt');
+    const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (!heads.length) return;
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+      if (td.hasAttribute('colspan') || td.dataset.label != null) return;
+      td.dataset.label = heads[i] || '';
+      if (td.childNodes.length > 1 || (td.firstChild && td.firstChild.nodeType === 3)) { const w = document.createElement('div'); w.className = 'tdv'; while (td.firstChild) w.appendChild(td.firstChild); td.appendChild(w); }
+      if (/^(actions?|)$/i.test(heads[i] || '') && td.querySelector('button,a')) td.setAttribute('data-actions', '');
+    }));
+  });
 }
-document.getElementById('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')doAdminLogin();});
+let _lt; new MutationObserver(() => { clearTimeout(_lt); _lt = setTimeout(labelTables, 30); }).observe(document.body, { childList: true, subtree: true });
 
-function showAdminApp(){
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('adminApp').style.display='block';
+/* click / change delegation — buttons carry data-act="name" data-id="…" (no ids are ever pasted into JS strings) */
+const ACT = {};
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const f = ACT[b.dataset.act]; if (f) { e.preventDefault(); f(b.dataset.id, b, e); } });
+document.addEventListener('change', (e) => { const b = e.target.closest && e.target.closest('[data-change]'); if (!b) return; const f = ACT[b.dataset.change]; if (f) f(b.dataset.id, b, e); });
+
+/* ══════════ TOAST ══════════ */
+let _tt;
+function showToast(msg, type = 'success') {
+  const t = $('toast'); if (!t) return;
+  t.textContent = msg;
+  t.style.background = type === 'error' ? '#c0392b' : type === 'info' ? '#2980b9' : '#2d7a4f';
+  t.classList.add('show'); clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), type === 'error' ? 4200 : 2800);
+}
+
+/* ══════════ LOGIN / SESSION ══════════ */
+const PBKDF2_ITER = 100000;
+async function hashAdminPw(pass, id) {
+  if (!(window.crypto && crypto.subtle)) throw new Error('This page must be opened over https (or localhost) for secure login.');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('resin-aura-admin:' + id), iterations: PBKDF2_ITER }, key, 256);
+  return 'pbkdf2$' + PBKDF2_ITER + '$' + [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function loadAdminCreds() {
+  try {
+    const r = await DB.getAdminCreds();
+    const o = {}; r.forEach(x => o[x.key] = x.value);
+    adminCreds = { id: o.admin_id || 'admin', password: o.admin_password || 'resign123' };   // defaults only for a brand-new database
+    return true;
+  } catch (e) { adminCreds = null; return false; }       // never fall back to a default when the database can't be reached
+}
+async function verifyAdminPass(pass) {
+  const stored = String(adminCreds.password || '');
+  if (stored.startsWith('pbkdf2$')) return (await hashAdminPw(pass, adminCreds.id)) === stored;
+  if (pass !== stored) return false;
+  try { const h = await hashAdminPw(pass, adminCreds.id); await DB.setSetting('admin_password', h); adminCreds.password = h; } catch (e) {}   // quietly upgrade to a hashed password
+  return true;
+}
+function loginErr(msg) {
+  const el = $('loginErr'); el.textContent = msg; el.style.display = 'block';
+  clearTimeout(loginErr._t); loginErr._t = setTimeout(() => el.style.display = 'none', 4500);
+}
+async function doAdminLogin() {
+  const id = $('adminId').value.trim(), pass = $('adminPass').value;
+  const btn = $('loginBtn'); btn.disabled = true; btn.textContent = 'Checking…';
+  try {
+    if (!adminCreds && !(await loadAdminCreds())) { loginErr('Could not reach the database. Check your internet connection and try again.'); return; }
+    if (id === adminCreds.id && await verifyAdminPass(pass)) { saveAdminSess(true); showAdminApp(); }
+    else loginErr('Incorrect ID or password');
+  } catch (e) { loginErr(e.message || 'Login failed'); }
+  finally { btn.disabled = false; btn.textContent = 'Login to Admin'; }
+}
+$('adminPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doAdminLogin(); });
+$('adminId').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('adminPass').focus(); });
+
+function showAdminApp() {
+  $('loginScreen').style.display = 'none';
+  $('adminApp').style.display = 'block';
   initAdmin();
 }
-async function checkAdminSession(){
-  if(getAdminSess()){await loadAdminCreds();showAdminApp();}
-}
-function adminLogout(){
-  if(!confirm('Logout?'))return;
-  saveAdminSess(false);
-  document.getElementById('adminApp').style.display='none';
-  document.getElementById('loginScreen').style.display='flex';
-  document.getElementById('adminId').value='';
-  document.getElementById('adminPass').value='';
+async function checkAdminSession() { if (getAdminSess()) showAdminApp(); }
+function adminLogout() {
+  if (!confirm('Logout?')) return;
+  saveAdminSess(false); clearInterval(pollTimer);
+  $('adminApp').style.display = 'none'; $('loginScreen').style.display = 'flex';
+  $('adminId').value = ''; $('adminPass').value = '';
+  document.title = 'Admin — Resin Aura By Priya';
 }
 
-/* ── NAV ── */
-function showPage(name,el){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  document.getElementById('page-'+name).classList.add('active');
-  el&&el.classList.add('active');
-  const titles={dashboard:'Dashboard',products:'Products',orders:'Orders',reviews:'Reviews',settings:'Settings',community:'🌸 Community Feed',media:'🗂 Media Library',games:'🎮 Games Management'};
-  document.getElementById('topbarTitle').textContent=titles[name]||name;
-  if(name==='products')  renderProductTable();
-  if(name==='orders')    renderOrderTable();
-  if(name==='reviews')   renderReviewsTable();
-  if(name==='dashboard') renderDashboard();
-  if(name==='settings')  renderSettingsPage();
-  if(name==='community') renderCommunityPage();
-  if(name==='media')     renderMediaPage();
-  if(name==='games')     renderGamesPage();
-  closeSidebar();
+/* ══════════ NAV ══════════ */
+const PAGE_TITLES = { dashboard: 'Dashboard', products: 'Products', orders: 'Orders', reviews: 'Reviews', coupons: '🏷️ Coupons & Offers', traffic: '📈 Traffic', settings: 'Settings & Payments', community: '🌸 Community Feed', media: '🗂 Media Library', games: '🎮 Games Management' };
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  $('page-' + name).classList.add('active');
+  (el || document.querySelector(`.nav-item[data-page="${name}"]`))?.classList.add('active');
+  $('topbarTitle').textContent = PAGE_TITLES[name] || name;
+  const go = { products: renderProductTable, orders: renderOrderTable, reviews: renderReviewsTable, dashboard: renderDashboard, settings: renderSettingsPage, community: renderCommunityPage, media: renderMediaPage, games: renderGamesPage, coupons: renderCouponsPage, traffic: renderTrafficPage };
+  if (go[name]) go[name]();
+  closeSidebar(); window.scrollTo(0, 0);
 }
-function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('mobOverlay').classList.toggle('show');}
-function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('mobOverlay').classList.remove('show');}
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('mobOverlay').classList.toggle('show'); }
+function closeSidebar() { $('sidebar').classList.remove('open'); $('mobOverlay').classList.remove('show'); }
 
-/* ── INIT ── */
-async function initAdmin(){
-  [allProducts,allOrders]=await Promise.all([
-    DB.getProducts().catch(()=>[]),
-    DB.getOrders().catch(()=>[])
-  ]);
-  renderDashboard();updatePendingBadge();
+/* ══════════ INIT + NEW-ORDER ALERTS ══════════ */
+let pollTimer = null;
+async function initAdmin() {
+  loadAdminCreds();
+  [allProducts, allOrders] = await Promise.all([DB.getProducts().catch(() => []), DB.getOrders().catch(() => [])]);
+  allOrders.forEach(o => knownOrderIds.add(o.id));
+  renderDashboard(); updatePendingBadge();
+  clearInterval(pollTimer); pollTimer = setInterval(checkNewOrders, 45000);
 }
-function updatePendingBadge(){
-  document.getElementById('pendingBadge').textContent=allOrders.filter(o=>o.status==='Pending').length;
+async function checkNewOrders() {
+  if (document.hidden || !getAdminSess()) return;
+  try {
+    const ids = await sb('orders?select=id&order=created_at.desc&limit=30');
+    const fresh = ids.filter(x => !knownOrderIds.has(x.id));
+    if (!fresh.length) return;
+    allOrders = await DB.getOrders(); allOrders.forEach(o => knownOrderIds.add(o.id));
+    const o = allOrders.find(x => x.id === fresh[0].id);
+    showToast(`🛍 New order${fresh.length > 1 ? 's' : ''}! ${o ? escAdm(o.customer_name) + ' · ' + money(o.total) : ''}`, 'info');
+    updatePendingBadge(); renderDashboard();
+    if ($('page-orders').classList.contains('active')) renderOrderTable(true);
+  } catch (e) {}
+}
+function updatePendingBadge() {
+  const n = allOrders.filter(o => o.status === 'Pending').length;
+  $('pendingBadge').textContent = n; $('pendingBadge').style.display = n ? '' : 'none';
+  document.title = (n ? `(${n}) ` : '') + 'Admin — Resin Aura By Priya';
 }
 
-/* ── DASHBOARD ── */
-function renderDashboard(){
-  const rev=allOrders.filter(o=>o.status==='Delivered').reduce((s,o)=>s+(o.total||0),0);
-  const pend=allOrders.filter(o=>o.status==='Pending').length;
-  const payV=allOrders.filter(o=>o.payment_status&&o.payment_status.includes('Pending Verification')).length;
-  document.getElementById('statsGrid').innerHTML=`
+/* ══════════ DASHBOARD ══════════ */
+function renderDashboard() {
+  const live = allOrders.filter(o => o.status !== 'Cancelled');
+  const rev = allOrders.filter(o => o.status === 'Delivered').reduce((s, o) => s + (+o.total || 0), 0);
+  const open = live.filter(o => o.status !== 'Delivered').reduce((s, o) => s + (+o.total || 0), 0);
+  const pend = allOrders.filter(o => o.status === 'Pending').length;
+  const payV = allOrders.filter(o => (o.payment_status || '').includes('Pending Verification')).length;
+  const today = new Date().toDateString();
+  const todayN = allOrders.filter(o => o.created_at && new Date(o.created_at).toDateString() === today).length;
+  $('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon">🛍</div><div class="stat-num">${allOrders.length}</div><div class="stat-label">Total orders</div><div class="stat-sub">${pend} pending · ${todayN} today</div></div>
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-num">${money(rev)}</div><div class="stat-label">Revenue (delivered)</div><div class="stat-sub">${money(open)} still in progress</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num">${payV}</div><div class="stat-label">Payments to verify</div>${payV ? `<div class="stat-sub"><a href="#" data-act="goVerify" style="color:var(--amber)">Review now →</a></div>` : ''}</div>
     <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-num">${allProducts.length}</div><div class="stat-label">Products</div></div>
-    <div class="stat-card"><div class="stat-icon">🛍</div><div class="stat-num">${allOrders.length}</div><div class="stat-label">Total Orders</div><div class="stat-sub">${pend} Pending</div></div>
-    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-num">₹${rev.toLocaleString('en-IN')}</div><div class="stat-label">Revenue</div></div>
-    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num">${payV}</div><div class="stat-label">Pending Payment Verify</div></div>`;
-  const tbody=document.getElementById('recentBody');
-  const recent=allOrders.slice(0,7);
-  if(!recent.length){tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><div class="icon">🛍</div><p>No orders yet</p></div></td></tr>`;return;}
-  tbody.innerHTML=recent.map(o=>`<tr>
-    <td><strong style="font-size:12px">${o.id}</strong></td>
-    <td>${o.customer_name}</td><td><strong>₹${o.total}</strong></td>
-    <td><span class="tag tag-${o.status.toLowerCase()}">${o.status}</span></td>
-    <td style="color:var(--muted);font-size:12px">${o.date||''}</td>
-  </tr>`).join('');
+    <div class="stat-card" id="visitCard"><div class="stat-icon">👁</div><div class="stat-num">…</div><div class="stat-label">Visitors (7 days)</div></div>`;
+  const tbody = $('recentBody'), recent = allOrders.slice(0, 7);
+  if (!recent.length) tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="icon">🛍</div><p>No orders yet</p></div></td></tr>`;
+  else tbody.innerHTML = recent.map(o => `<tr>
+    <td><strong style="font-size:12px">${escAdm(o.id)}</strong></td>
+    <td>${escAdm(o.customer_name)}</td><td><strong>${money(o.total)}</strong></td>
+    <td><span class="tag tag-${escAdm(String(o.status || 'pending').toLowerCase())}">${escAdm(o.status)}</span></td>
+    <td style="color:var(--muted);font-size:12px">${escAdm(o.date || '')}</td></tr>`).join('');
+  loadVisitCard();
 }
+ACT.goVerify = () => { $('payFilter').value = 'verify'; showPage('orders'); };
+async function loadVisitCard() {
+  const card = $('visitCard'); if (!card) return;
+  try {
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const rows = await sbAll('site_events?select=visitor&kind=eq.view&created_at=gte.' + encodeURIComponent(since), 1000, 8);
+    const uniq = new Set(rows.map(r => r.visitor)).size;
+    card.innerHTML = `<div class="stat-icon">👁</div><div class="stat-num">${uniq.toLocaleString('en-IN')}</div><div class="stat-label">Visitors (7 days)</div><div class="stat-sub"><a href="#" data-act="goTraffic" style="color:var(--amber)">${rows.length.toLocaleString('en-IN')} page views →</a></div>`;
+  } catch (e) {
+    card.innerHTML = `<div class="stat-icon">👁</div><div class="stat-num">—</div><div class="stat-label">Visitors (7 days)</div><div class="stat-sub">${tableMissing(e) ? 'Run the SQL to start tracking' : 'Could not load'}</div>`;
+  }
+}
+ACT.goTraffic = () => showPage('traffic');
 
-/* ── PRODUCTS ── */
-function renderProductTable(){
-  const q=(document.getElementById('pSearch')?.value||'').toLowerCase();
-  const list=q?allProducts.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)):allProducts;
-  const tbody=document.getElementById('productBody');
-  if(!list.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="icon">📦</div><p>No products</p></div></td></tr>`;return;}
-  tbody.innerHTML=list.map(p=>{
-    const vars=p.variants||[];
-    const imgSrc=p.image?(p.image.startsWith('data:')?p.image:'../'+p.image):'';
+/* ══════════ PRODUCTS ══════════ */
+const imgSrcOf = (p) => p.image ? (p.image.startsWith('data:') || /^https?:/.test(p.image) ? p.image : '../' + p.image) : '';
+function renderProductTable() {
+  const q = ($('pSearch')?.value || '').toLowerCase();
+  const list = q ? allProducts.filter(p => (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q)) : allProducts;
+  const tbody = $('productBody');
+  const heavy = allProducts.filter(p => p.image && p.image.startsWith('data:') && kbOf(p.image) > 150).length;
+  $('optimizeNote').innerHTML = heavy ? `⚠️ ${heavy} product image${heavy > 1 ? 's are' : ' is'} large and slow your shop down. <a href="#" data-act="optimizeImages" style="color:var(--amber);font-weight:600">Make them lighter →</a>` : '';
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">📦</div><p>No products</p></div></td></tr>`; return; }
+  tbody.innerHTML = list.map(p => {
+    const vars = p.variants || [], src = imgSrcOf(p), kb = p.image && p.image.startsWith('data:') ? kbOf(p.image) : 0;
     return `<tr>
-      <td>${imgSrc?`<img class="product-thumb" src="${imgSrc}" alt="${p.name}" onerror="this.style.display='none'">`:'—'}</td>
-      <td><strong>${p.name}</strong></td><td><strong>₹${p.price}</strong></td>
-      <td style="max-width:160px">${vars.length?vars.map(v=>`<span class="tag tag-cat" style="margin:2px;display:inline-block">${v.label}: ₹${v.price}</span>`).join(''):'<span style="color:var(--muted);font-size:12px">No variants</span>'}</td>
-      <td><span class="tag tag-cat">${p.category}</span></td>
+      <td>${src ? `<img class="product-thumb" src="${escAdm(src)}" alt="" loading="lazy" onerror="this.style.display='none'">` : '—'}${kb ? `<div style="font-size:10px;margin-top:3px;color:${kb > 250 ? 'var(--danger)' : 'var(--muted)'}">${kb} KB</div>` : ''}</td>
+      <td><strong>${escAdm(p.name)}</strong></td><td><strong>${money(p.price)}</strong></td>
+      <td style="max-width:170px">${vars.length ? vars.map(v => `<span class="tag tag-cat" style="margin:2px;display:inline-block">${escAdm(v.label)}: ${money(v.price)}</span>`).join('') : '<span style="color:var(--muted);font-size:12px">No variants</span>'}</td>
+      <td><span class="tag tag-cat">${escAdm(p.category)}</span></td>
       <td style="white-space:nowrap">
-        <button class="btn-sm btn-edit" onclick="editProduct(${p.id})">Edit</button>
-        <button class="btn-sm btn-danger" onclick="deleteProduct(${p.id})" style="margin-left:6px">Delete</button>
-      </td>
-    </tr>`;
+        <button class="btn-sm btn-edit" data-act="editProduct" data-id="${p.id}">Edit</button>
+        <button class="btn-sm btn-danger" data-act="deleteProduct" data-id="${p.id}" style="margin-left:6px">Delete</button>
+      </td></tr>`;
   }).join('');
 }
-
-let editingId=null,imgData=null;
-function openProductModal(id){
-  editingId=id||null;imgData=null;
-  document.getElementById('imgPreview').classList.remove('show');
-  document.getElementById('pImage').value='';
-  document.getElementById('variantList').innerHTML='';
-  const cats=[...new Set(allProducts.map(p=>p.category))];
-  document.getElementById('catList').innerHTML=cats.map(c=>`<option value="${c}">`).join('');
-  if(id){
-    const p=allProducts.find(x=>x.id===id);
-    document.getElementById('productModalTitle').textContent='Edit Product';
-    document.getElementById('pName').value=p.name;
-    document.getElementById('pPrice').value=p.price;
-    document.getElementById('pCat').value=p.category;
-    document.getElementById('pDesc').value=p.description||'';
-    (p.variants||[]).forEach(v=>addVariantRow(v.label,v.price));
-    if(p.image){const img=document.getElementById('imgPreview');img.src=p.image.startsWith('data:')?p.image:'../'+p.image;img.classList.add('show');}
-  }else{
-    document.getElementById('productModalTitle').textContent='Add Product';
-    ['pName','pPrice','pCat','pDesc'].forEach(i=>document.getElementById(i).value='');
+let editingId = null, imgData = null;
+function openProductModal(id) {
+  editingId = id || null; imgData = null;
+  $('imgPreview').classList.remove('show'); $('pImage').value = ''; $('imgInfo').textContent = '';
+  $('variantList').innerHTML = '';
+  const cats = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+  $('catList').innerHTML = cats.map(c => `<option value="${escAdm(c)}">`).join('');
+  $('notifyRow').style.display = id ? 'none' : 'block';
+  if (id) {
+    const p = allProducts.find(x => x.id === id); if (!p) return;
+    $('productModalTitle').textContent = 'Edit Product';
+    $('pName').value = p.name || ''; $('pPrice').value = p.price ?? ''; $('pCat').value = p.category || ''; $('pDesc').value = p.description || '';
+    (p.variants || []).forEach(v => addVariantRow(v.label, v.price));
+    const s = imgSrcOf(p); if (s) { $('imgPreview').src = s; $('imgPreview').classList.add('show'); }
+  } else {
+    $('productModalTitle').textContent = 'Add Product';
+    ['pName', 'pPrice', 'pCat', 'pDesc'].forEach(i => $(i).value = '');
   }
-  document.getElementById('productModal').classList.add('show');
+  $('productModal').classList.add('show');
 }
-function editProduct(id){openProductModal(id);}
-function closeProductModal(){document.getElementById('productModal').classList.remove('show');}
-function previewImg(input){
-  const f=input.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=e=>{imgData=e.target.result;const img=document.getElementById('imgPreview');img.src=imgData;img.classList.add('show');};
-  r.readAsDataURL(f);
+ACT.editProduct = (id) => openProductModal(+id);
+function closeProductModal() { $('productModal').classList.remove('show'); }
+async function previewImg(input) {
+  const f = input.files[0]; if (!f) return;
+  try {
+    imgData = await shrinkImage(f, { max: 1000, quality: .82 });
+    $('imgPreview').src = imgData; $('imgPreview').classList.add('show');
+    $('imgInfo').textContent = `Optimised: ${kbOf(imgData)} KB (was ${Math.round(f.size / 1024)} KB)`;
+  } catch (e) { showToast('Could not read that image', 'error'); input.value = ''; }
 }
-function addVariantRow(label='',price=''){
-  const div=document.createElement('div');div.className='variant-row';
-  div.innerHTML=`<input type="text" placeholder="Label (e.g. 4 inch / With Tassel)" value="${label}">
-    <input type="number" placeholder="₹ Price" value="${price}" min="0" style="max-width:100px">
-    <button class="btn-rm-var" onclick="this.parentElement.remove()">×</button>`;
-  document.getElementById('variantList').appendChild(div);
+function addVariantRow(label = '', price = '') {
+  const div = document.createElement('div'); div.className = 'variant-row';
+  div.innerHTML = `<input type="text" placeholder="Label (e.g. 4 inch / With Tassel)" value="${escAdm(label)}">
+    <input type="number" placeholder="₹ Price" value="${escAdm(price)}" min="0" style="max-width:100px">
+    <button class="btn-rm-var" type="button" onclick="this.parentElement.remove()" aria-label="Remove">×</button>`;
+  $('variantList').appendChild(div);
 }
-async function saveProduct(){
-  const name=document.getElementById('pName').value.trim();
-  const price=parseInt(document.getElementById('pPrice').value)||0;
-  const cat=document.getElementById('pCat').value.trim();
-  const desc=document.getElementById('pDesc').value.trim();
-  if(!name||!cat){showToast('Please fill Name and Category','error');return;}
-  const vars=[];
-  document.querySelectorAll('#variantList .variant-row').forEach(row=>{
-    const ins=row.querySelectorAll('input');
-    const l=ins[0].value.trim(),p=parseInt(ins[1].value);
-    if(l&&p)vars.push({label:l,price:p});
+async function saveProduct() {
+  const name = $('pName').value.trim(), price = parseInt($('pPrice').value) || 0, cat = $('pCat').value.trim(), desc = $('pDesc').value.trim();
+  if (!name || !cat) { showToast('Please fill Name and Category', 'error'); return; }
+  const vars = [];
+  document.querySelectorAll('#variantList .variant-row').forEach(row => {
+    const ins = row.querySelectorAll('input'); const l = ins[0].value.trim(), p = parseInt(ins[1].value);
+    if (l && p > 0) vars.push({ label: l, price: p });
   });
-  try{
-    if(editingId){
-      const upd={name,price,category:cat,description:desc,variants:vars};
-      if(imgData)upd.image=imgData;
-      await DB.updateProduct(editingId,upd);
-      const idx=allProducts.findIndex(p=>p.id===editingId);
-      if(idx!==-1)allProducts[idx]={...allProducts[idx],...upd};
-    }else{
-      const res=await DB.addProduct({name,price,category:cat,description:desc,variants:vars,image:imgData||''});
-      if(res&&res[0])allProducts.push(res[0]);
+  if (!vars.length && price <= 0) { showToast('Add a base price or at least one variant price', 'error'); return; }
+  const btn = $('saveProductBtn'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    let newId = null;
+    if (editingId) {
+      const upd = { name, price, category: cat, description: desc, variants: vars };
+      if (imgData) upd.image = imgData;
+      await DB.updateProduct(editingId, upd);
+      const i = allProducts.findIndex(p => p.id === editingId); if (i !== -1) allProducts[i] = { ...allProducts[i], ...upd };
+    } else {
+      const res = await DB.addProduct({ name, price, category: cat, description: desc, variants: vars, image: imgData || '' });
+      if (res && res[0]) { allProducts.push(res[0]); newId = res[0].id; }
+      if (newId && $('pNotify').checked) notifyNewProduct(name, newId);
     }
-    closeProductModal();renderProductTable();renderDashboard();
-    showToast(editingId?'Product updated ✓':'Product added ✓');
-  }catch(e){showToast('Error saving product','error');}
+    const wasEdit = !!editingId;
+    closeProductModal(); renderProductTable(); renderDashboard();
+    showToast(wasEdit ? 'Product updated ✓' : 'Product added ✓');
+  } catch (e) { showToast('Error saving product: ' + String(e.message).slice(0, 120), 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Save Product'; }
 }
-async function deleteProduct(id){
-  if(!confirm('Delete this product?'))return;
-  try{
-    await DB.deleteProduct(id);
-    allProducts=allProducts.filter(p=>p.id!==id);
-    renderProductTable();renderDashboard();showToast('Product deleted');
-  }catch(e){showToast('Error deleting','error');}
-}
+ACT.deleteProduct = async (id) => {
+  const p = allProducts.find(x => x.id === +id);
+  if (!confirm(`Delete “${p ? p.name : 'this product'}”?`)) return;
+  try { await DB.deleteProduct(+id); allProducts = allProducts.filter(x => x.id !== +id); renderProductTable(); renderDashboard(); showToast('Product deleted'); }
+  catch (e) { showToast('Error deleting', 'error'); }
+};
+ACT.optimizeImages = async () => {
+  const todo = allProducts.filter(p => p.image && p.image.startsWith('data:') && kbOf(p.image) > 120);
+  if (!todo.length) { showToast('All product images are already light ✓', 'info'); return; }
+  if (!confirm(`${todo.length} product image(s) are heavy.\n\nThey will be re-saved at 900 px (JPEG). This replaces the originals. Continue?`)) return;
+  let saved = 0, done = 0, failed = 0;
+  for (const p of todo) {
+    showToast(`Optimising ${++done}/${todo.length}…`, 'info');
+    try {
+      const small = await shrinkImage(p.image, { max: 900, quality: .8 });
+      if (small && small.length < p.image.length * 0.9) { await DB.updateProduct(p.id, { image: small }); saved += kbOf(p.image) - kbOf(small); p.image = small; }
+    } catch (e) { failed++; }
+  }
+  renderProductTable();
+  showToast(`Done — saved about ${Math.round(saved / 1024 * 10) / 10} MB${failed ? ` (${failed} failed)` : ''} ✓`);
+};
 
-/* ── ORDERS ── */
-async function renderOrderTable(){
-  try{allOrders=await DB.getOrders();}catch(e){}
-  const q=(document.getElementById('oSearch')?.value||'').toLowerCase();
-  const sf=document.getElementById('statusFilter')?.value||'';
-  const pf=document.getElementById('payFilter')?.value||'';
-  let list=allOrders;
-  if(q)list=list.filter(o=>o.id.toLowerCase().includes(q)||(o.customer_name||'').toLowerCase().includes(q)||(o.phone||'').includes(q));
-  if(sf)list=list.filter(o=>o.status===sf);
-  if(pf==='paid')list=list.filter(o=>o.payment_status&&o.payment_status.includes('Paid'));
-  if(pf==='pending')list=list.filter(o=>!o.payment_status||o.payment_status==='Pending');
-  if(pf==='verify')list=list.filter(o=>o.payment_status&&o.payment_status.includes('Pending Verification'));
-  const tbody=document.getElementById('orderBody');
-  if(!list.length){tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="icon">🛍</div><p>No orders</p></div></td></tr>`;return;}
-  tbody.innerHTML=list.map(o=>{
-    const pc=o.payment_status?.includes('Verified')?'tag-paid':o.payment_status?.includes('Verification')?'tag-pending':'tag-unpaid';
+/* ══════════ ORDERS ══════════ */
+const payKind = (m) => { m = String(m || ''); return /deliver|cod|cash/i.test(m) ? 'cod' : /bank|neft|imps/i.test(m) ? 'bank' : /upi/i.test(m) ? 'upi' : /no payment/i.test(m) ? 'free' : ''; };
+const PAY_LABEL = { upi: '📱 UPI', cod: '💵 Cash on delivery', bank: '🏦 Bank transfer', free: '🎁 No payment needed' };
+const payLabel = (m) => PAY_LABEL[payKind(m)] || (m ? escAdm(m) : '');
+const STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
+const statusOptions = (cur) => STATUSES.map(s => `<option ${cur === s ? 'selected' : ''}>${s}</option>`).join('');
+const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `https://wa.me/91${d}${text ? '?text=' + encodeURIComponent(text) : ''}` : ''; };
+const itemsText = (o) => (o.items || []).map(i => `${i.name}${i.variant ? ' (' + i.variant + ')' : ''} ×${i.qty}`).join(', ');
+
+async function renderOrderTable(skipFetch) {
+  if (!skipFetch) { try { allOrders = await DB.getOrders(); allOrders.forEach(o => knownOrderIds.add(o.id)); } catch (e) { showToast('Could not refresh orders', 'error'); } }
+  const q = ($('oSearch')?.value || '').toLowerCase().trim(), sf = $('statusFilter')?.value || '', pf = $('payFilter')?.value || '';
+  let list = allOrders;
+  if (q) list = list.filter(o => (o.id || '').toLowerCase().includes(q) || (o.customer_name || '').toLowerCase().includes(q) || (o.phone || '').includes(q) || (o.utr || '').includes(q));
+  if (sf) list = list.filter(o => o.status === sf);
+  if (pf === 'paid') list = list.filter(o => (o.payment_status || '').includes('Paid'));
+  if (pf === 'pending') list = list.filter(o => !o.payment_status || o.payment_status === 'Pending');
+  if (pf === 'verify') list = list.filter(o => (o.payment_status || '').includes('Pending Verification'));
+  $('orderCount').textContent = `${list.length} of ${allOrders.length}`;
+  const tbody = $('orderBody');
+  if (!list.length) { tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">🛍</div><p>No orders</p></div></td></tr>`; updatePendingBadge(); return; }
+  tbody.innerHTML = list.map(o => {
+    const ps = o.payment_status || 'Pending';
+    const pc = ps.includes('Verified') ? 'tag-paid' : ps.includes('Verification') ? 'tag-pending' : 'tag-unpaid';
+    const isCod = payKind(o.payment_method) === 'cod';
+    const wa = waLink(o.phone, `Hi ${o.customer_name || ''}, this is Resin Aura By Priya about your order ${o.id}.`);
     return `<tr>
-      <td><strong style="font-size:11px">${o.id}</strong></td>
-      <td>${o.customer_name}<br><span style="font-size:11px;color:var(--muted)">${o.phone}</span></td>
-      <td style="font-size:12px;color:var(--muted);max-width:150px">${(o.items||[]).map(i=>`${i.name}${i.variant?' ('+i.variant+')':''} ×${i.qty}`).join(', ')}</td>
-      <td><strong>₹${o.total}</strong></td>
-      <td><select class="status-select" onchange="updateStatus('${o.id}',this.value)">
-        ${['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
-      </select></td>
-      <td><span class="tag ${pc}" style="font-size:10px">${o.payment_status||'Pending'}</span>
-        ${o.utr?`<br><span style="font-size:10px;color:var(--muted)">UTR: ${o.utr}</span>`:''}
-        ${o.payment_status?.includes('Pending Verification')?`<br><button class="btn-verify" style="margin-top:4px" onclick="verifyPayment('${o.id}')">✓ Verify</button>`:''}
+      <td><strong style="font-size:11px">${escAdm(o.id)}</strong></td>
+      <td>${escAdm(o.customer_name)}<br><span style="font-size:11px;color:var(--muted)">${escAdm(o.phone)}</span></td>
+      <td style="font-size:12px;color:var(--muted);max-width:170px">${escAdm(itemsText(o))}</td>
+      <td><strong>${money(o.total)}</strong>${+o.discount ? `<div style="font-size:10px;color:var(--success)">− ${money(o.discount)} ${escAdm(o.coupon_code || '')}</div>` : ''}</td>
+      <td><select class="status-select" data-change="setStatus" data-id="${escAdm(o.id)}">${statusOptions(o.status)}</select></td>
+      <td>${o.payment_method ? `<div style="font-size:11px;font-weight:600;margin-bottom:3px">${payLabel(o.payment_method)}</div>` : ''}
+        <span class="tag ${pc}" style="font-size:10px">${escAdm(isCod && ps === 'Pending' ? 'Pay on delivery' : ps)}</span>
+        ${o.utr ? `<br><span style="font-size:10px;color:var(--muted)">UTR: ${escAdm(o.utr)}</span>` : ''}
+        ${ps.includes('Pending Verification') ? `<br><button class="btn-verify" style="margin-top:4px" data-act="verify" data-id="${escAdm(o.id)}">✓ Verify</button>`
+          : (!ps.includes('Verified') && (isCod || o.status === 'Delivered')) ? `<br><button class="btn-verify" style="margin-top:4px;background:var(--muted)" data-act="markPaid" data-id="${escAdm(o.id)}">✓ Mark paid</button>` : ''}
       </td>
-      <td style="font-size:11px;color:var(--muted)">${o.date||''}</td>
+      <td style="font-size:11px;color:var(--muted)">${escAdm(o.date || dShort(o.created_at))}</td>
       <td style="white-space:nowrap">
-        <button class="btn-sm btn-view" onclick="viewOrder('${o.id}')">Details</button>
-        <button class="btn-sm btn-danger" onclick="deleteOrder('${o.id}')" style="margin-left:4px">Del</button>
-      </td>
-    </tr>`;
+        <button class="btn-sm btn-view" data-act="viewOrder" data-id="${escAdm(o.id)}">Details</button>
+        ${wa ? `<a class="btn-sm btn-view" href="${wa}" target="_blank" rel="noopener" style="margin-left:4px;text-decoration:none;background:#e7f8ee;color:#1a7f45" title="WhatsApp customer">💬</a>` : ''}
+        <button class="btn-sm btn-danger" data-act="deleteOrder" data-id="${escAdm(o.id)}" style="margin-left:4px">Del</button>
+      </td></tr>`;
   }).join('');
   updatePendingBadge();
 }
-
-async function updateStatus(orderId,status){
-  try{
-    const o=allOrders.find(x=>x.id===orderId);if(!o)return;
-    const logs=[...(o.order_logs||[]),{time:new Date().toLocaleString('en-IN'),action:`Status changed to "${status}"`}];
-    await DB.updateOrder(orderId,{status,order_logs:logs});
-    o.status=status;o.order_logs=logs;
-    updatePendingBadge();renderDashboard();showToast(`Order → ${status} ✓`);
-  }catch(e){showToast('Error updating status','error');}
+ACT.setStatus = async (id, el) => {
+  const status = el.value, o = allOrders.find(x => x.id === id); if (!o) return;
+  if (status === 'Cancelled' && !confirm('Mark this order as cancelled?')) { el.value = o.status; return; }
+  try {
+    const logs = [...(o.order_logs || []), { time: new Date().toLocaleString('en-IN'), action: `Status changed to "${status}"` }];
+    await DB.updateOrder(id, { status, order_logs: logs });
+    o.status = status; o.order_logs = logs;
+    updatePendingBadge(); renderDashboard(); showToast(`Order → ${status} ✓`);
+    if (['Delivered'].includes(status) && !(o.payment_status || '').includes('Verified') && payKind(o.payment_method) === 'cod') renderOrderTable(true);
+  } catch (e) { el.value = o.status; showToast('Error updating status', 'error'); }
+};
+async function setPaid(id, label) {
+  const o = allOrders.find(x => x.id === id); if (!o) return;
+  try {
+    const logs = [...(o.order_logs || []), { time: new Date().toLocaleString('en-IN'), action: label }];
+    await DB.updateOrder(id, { payment_status: 'Paid (Verified)', order_logs: logs });
+    o.payment_status = 'Paid (Verified)'; o.order_logs = logs;
+    renderOrderTable(true); renderDashboard(); showToast('Payment marked as paid ✓');
+  } catch (e) { showToast('Error saving', 'error'); }
 }
-async function verifyPayment(orderId){
-  if(!confirm('Mark payment as verified?'))return;
-  try{
-    const o=allOrders.find(x=>x.id===orderId);if(!o)return;
-    const logs=[...(o.order_logs||[]),{time:new Date().toLocaleString('en-IN'),action:'Payment verified by admin'}];
-    await DB.updateOrder(orderId,{payment_status:'Paid (Verified)',order_logs:logs});
-    o.payment_status='Paid (Verified)';o.order_logs=logs;
-    renderOrderTable();showToast('Payment verified ✓');
-  }catch(e){showToast('Error verifying','error');}
-}
-async function deleteOrder(id){
-  if(!confirm('Delete this order?'))return;
-  try{
-    await DB.deleteOrder(id);
-    allOrders=allOrders.filter(o=>o.id!==id);
-    renderOrderTable();updatePendingBadge();renderDashboard();showToast('Order deleted');
-  }catch(e){showToast('Error deleting','error');}
-}
-function viewOrder(id){
-  const o=allOrders.find(x=>x.id===id);if(!o)return;
-  const logs=o.order_logs||[];
-  document.getElementById('orderModalBox').innerHTML=`
-    <div class="modal-header"><h3>Order Details</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-    <div class="order-detail-row"><span class="odl">Order ID</span><span class="odv">${o.id}</span></div>
-    <div class="order-detail-row"><span class="odl">Date</span><span class="odv">${o.date||''}</span></div>
-    <div class="order-detail-row"><span class="odl">Customer</span><span class="odv">${o.customer_name}</span></div>
-    <div class="order-detail-row"><span class="odl">Phone</span><span class="odv">${o.phone}</span></div>
-    <div class="order-detail-row"><span class="odl">Email</span><span class="odv">${o.email||'—'}</span></div>
-    <div class="order-detail-row"><span class="odl">Address</span><span class="odv">${o.address}</span></div>
-    <div class="order-detail-row"><span class="odl">Items</span><span class="odv">${(o.items||[]).map(i=>`${i.name}${i.variant?' ('+i.variant+')':''} ×${i.qty} = ₹${i.price*i.qty}`).join('<br>')}</span></div>
-    <div class="order-detail-row"><span class="odl">Total</span><span class="odv" style="color:var(--amber);font-size:16px">₹${o.total}</span></div>
-    ${o.note?`<div class="order-detail-row"><span class="odl">Note</span><span class="odv">${o.note}</span></div>`:''}
+ACT.verify = (id) => { if (confirm('Mark this payment as verified?')) setPaid(id, 'Payment verified by admin'); };
+ACT.markPaid = (id) => { if (confirm('Mark this order as paid?')) setPaid(id, 'Marked as paid by admin'); };
+ACT.deleteOrder = async (id) => {
+  if (!confirm('Delete this order?')) return;
+  try { await DB.deleteOrder(id); allOrders = allOrders.filter(o => o.id !== id); renderOrderTable(true); renderDashboard(); showToast('Order deleted'); }
+  catch (e) { showToast('Error deleting', 'error'); }
+};
+ACT.viewOrder = (id) => {
+  const o = allOrders.find(x => x.id === id); if (!o) return;
+  const logs = o.order_logs || [], ps = o.payment_status || 'Pending';
+  const wa = waLink(o.phone, `Hi ${o.customer_name || ''}, this is Resin Aura By Priya about your order ${o.id}.`);
+  $('orderModalBox').innerHTML = `
+    <div class="modal-header"><h3>Order details</h3><button class="btn-close" onclick="closeOrderModal()" aria-label="Close">×</button></div>
+    <div class="order-detail-row"><span class="odl">Order ID</span><span class="odv">${escAdm(o.id)}</span></div>
+    <div class="order-detail-row"><span class="odl">Date</span><span class="odv">${escAdm(o.date || dtShort(o.created_at))}</span></div>
+    <div class="order-detail-row"><span class="odl">Customer</span><span class="odv">${escAdm(o.customer_name)}</span></div>
+    <div class="order-detail-row"><span class="odl">Phone</span><span class="odv">${escAdm(o.phone)} ${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="margin-left:6px;color:#1a7f45;font-weight:600;text-decoration:none">💬 WhatsApp</a>` : ''}</span></div>
+    <div class="order-detail-row"><span class="odl">Email</span><span class="odv">${escAdm(o.email || o.customer_email || '—')}</span></div>
+    <div class="order-detail-row"><span class="odl">Address</span><span class="odv" style="white-space:pre-line">${escAdm(o.address)}</span></div>
+    <div class="order-detail-row"><span class="odl">Items</span><span class="odv">${(o.items || []).map(i => `${escAdm(i.name)}${i.variant ? ' (' + escAdm(i.variant) + ')' : ''} ×${+i.qty || 1} = ${money((+i.price || 0) * (+i.qty || 1))}`).join('<br>')}</span></div>
+    ${+o.discount ? `<div class="order-detail-row"><span class="odl">Coupon</span><span class="odv">${escAdm(o.coupon_code || '')} — ${money(o.discount)} off</span></div>` : (o.coupon_code ? `<div class="order-detail-row"><span class="odl">Coupon</span><span class="odv">${escAdm(o.coupon_code)} (free delivery)</span></div>` : '')}
+    <div class="order-detail-row"><span class="odl">Total</span><span class="odv" style="color:var(--amber);font-size:16px">${money(o.total)}</span></div>
+    ${o.note ? `<div class="order-detail-row"><span class="odl">Custom details</span><span class="odv">${escAdm(o.note)}</span></div>` : ''}
     <div class="payment-row">
       <div class="p-label">Payment</div>
-      <div class="p-val">${o.payment_status||'Pending'}</div>
-      ${o.utr?`<div class="p-label" style="margin-top:6px">UTR</div><div class="utr-val">${o.utr}</div>`:''}
-      ${o.payment_status?.includes('Pending Verification')?`<button class="btn-verify" style="margin-top:8px" onclick="verifyPayment('${o.id}');closeOrderModal()">✓ Verify Payment</button>`:''}
+      <div class="p-val">${o.payment_method ? payLabel(o.payment_method) + ' · ' : ''}${escAdm(ps)}</div>
+      ${o.utr ? `<div class="p-label" style="margin-top:6px">UTR</div><div class="utr-val">${escAdm(o.utr)}</div>` : ''}
+      ${ps.includes('Pending Verification') ? `<button class="btn-verify" style="margin-top:8px" data-act="verify" data-id="${escAdm(o.id)}">✓ Verify payment</button>`
+        : !ps.includes('Verified') ? `<button class="btn-verify" style="margin-top:8px;background:var(--muted)" data-act="markPaid" data-id="${escAdm(o.id)}">✓ Mark as paid</button>` : ''}
     </div>
-    <div class="order-detail-row">
-      <span class="odl">Status</span>
-      <select class="status-select" onchange="updateStatus('${o.id}',this.value)">
-        ${['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
-      </select>
-    </div>
+    <div class="order-detail-row"><span class="odl">Status</span>
+      <select class="status-select" data-change="setStatus" data-id="${escAdm(o.id)}">${statusOptions(o.status)}</select></div>
     <div class="log-section">
-      <div class="log-title">📋 Activity Log</div>
-      ${logs.length?logs.map(l=>`<div class="log-entry-a"><div class="log-dot-a"></div><div><div class="log-action-a">${l.action}</div><div class="log-time-a">${l.time}</div></div></div>`).join(''):'<p style="font-size:13px;color:var(--muted)">No activity yet.</p>'}
-      <div class="log-note-form">
-        <label>Add Note</label>
-        <textarea id="logNote" placeholder="e.g. Called customer, dispatched via DTDC..."></textarea>
-        <button class="btn-log" onclick="addLog('${o.id}')">Add Note</button>
-      </div>
+      <div class="log-title">📋 Activity log</div>
+      ${logs.length ? logs.map(l => `<div class="log-entry-a"><div class="log-dot-a"></div><div><div class="log-action-a">${escAdm(l.action)}</div><div class="log-time-a">${escAdm(l.time)}</div></div></div>`).join('') : '<p style="font-size:13px;color:var(--muted)">No activity yet.</p>'}
+      <div class="log-note-form"><label>Add note</label>
+        <textarea id="logNote" placeholder="e.g. Called customer, dispatched via DTDC…"></textarea>
+        <button class="btn-log" data-act="addLog" data-id="${escAdm(o.id)}">Add note</button></div>
     </div>`;
-  document.getElementById('orderModal').classList.add('show');
-}
-async function addLog(orderId){
-  const note=document.getElementById('logNote')?.value.trim();
-  if(!note){showToast('Please type a note','error');return;}
-  const o=allOrders.find(x=>x.id===orderId);if(!o)return;
-  const logs=[...(o.order_logs||[]),{time:new Date().toLocaleString('en-IN'),action:note}];
-  try{
-    await DB.updateOrder(orderId,{order_logs:logs});
-    o.order_logs=logs;closeOrderModal();showToast('Note added ✓');
-  }catch(e){showToast('Error adding note','error');}
-}
-function closeOrderModal(){document.getElementById('orderModal').classList.remove('show');}
-
-/* ── REVIEWS ── */
-async function renderReviewsTable(){
-  const tbody=document.getElementById('reviewBody');
-  tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="icon">⏳</div><p>Loading...</p></div></td></tr>`;
-  try{
-    const reviews=await sb('reviews?order=created_at.desc').catch(()=>[]);
-    if(!reviews.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="icon">⭐</div><p>No reviews yet</p></div></td></tr>`;return;}
-    tbody.innerHTML=reviews.map(r=>`<tr>
-      <td>${r.photo?`<img src="${r.photo}" style="width:50px;height:50px;border-radius:8px;object-fit:cover">`:
-        `<div style="width:50px;height:50px;border-radius:8px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:20px">👤</div>`}</td>
-      <td><strong>${r.customer_name}</strong></td>
-      <td>${'⭐'.repeat(r.rating||5)}</td>
-      <td style="max-width:200px;font-size:13px">${r.comment||''}</td>
-      <td><span class="tag ${r.approved?'tag-delivered':'tag-pending'}">${r.approved?'Published':'Pending'}</span></td>
-      <td style="white-space:nowrap">
-        ${!r.approved?`<button class="btn-sm btn-verify" onclick="approveReview(${r.id})">Approve</button> `:''}
-        <button class="btn-sm btn-danger" onclick="deleteReview(${r.id})">Delete</button>
-      </td>
-    </tr>`).join('');
-  }catch(e){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><p>Could not load</p></div></td></tr>`;}
-}
-async function approveReview(id){
-  try{await sb('reviews?id=eq.'+id,{method:'PATCH',body:JSON.stringify({approved:true})});showToast('Review approved ✓');renderReviewsTable();}
-  catch(e){showToast('Error','error');}
-}
-async function deleteReview(id){
-  if(!confirm('Delete this review?'))return;
-  try{await sb('reviews?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'});showToast('Review deleted');renderReviewsTable();}
-  catch(e){showToast('Error','error');}
+  $('orderModal').classList.add('show');
+};
+ACT.addLog = async (id) => {
+  const note = $('logNote')?.value.trim(); if (!note) { showToast('Please type a note', 'error'); return; }
+  const o = allOrders.find(x => x.id === id); if (!o) return;
+  const logs = [...(o.order_logs || []), { time: new Date().toLocaleString('en-IN'), action: note }];
+  try { await DB.updateOrder(id, { order_logs: logs }); o.order_logs = logs; closeOrderModal(); showToast('Note added ✓'); }
+  catch (e) { showToast('Error adding note', 'error'); }
+};
+function closeOrderModal() { $('orderModal').classList.remove('show'); }
+function exportOrdersCSV() {
+  const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Order ID', 'Date', 'Customer', 'Phone', 'Email', 'Address', 'Items', 'Subtotal', 'Discount', 'Coupon', 'Total', 'Payment method', 'Payment status', 'UTR', 'Status', 'Note'];
+  const rows = allOrders.map(o => [o.id, o.date || o.created_at, o.customer_name, o.phone, o.email || o.customer_email, (o.address || '').replace(/\n/g, ', '), itemsText(o), (+o.total || 0) + (+o.discount || 0), o.discount || 0, o.coupon_code || '', o.total, o.payment_method || '', o.payment_status || '', o.utr || '', o.status, o.note || ''].map(cell).join(','));
+  const blob = new Blob(['\ufeff' + [head.map(cell).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orders-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-/* ── SETTINGS — fully JS rendered ── */
-function renderSettingsPage(){
-  document.getElementById('settingsContent').innerHTML=`
-    <!-- QR CODES -->
-    <div class="section-card" style="margin-bottom:20px">
-      <div class="section-card-header"><span class="section-card-title">UPI QR Codes</span></div>
-      <div style="padding:20px">
-        <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Upload your UPI QR codes. They show automatically to customers during checkout.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px" id="qrGrid">
-          <div style="text-align:center;padding:20px;color:var(--muted)">⏳ Loading QR codes...</div>
-        </div>
-      </div>
-    </div>
+/* ══════════ REVIEWS ══════════ */
+async function renderReviewsTable() {
+  const tbody = $('reviewBody');
+  tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">⏳</div><p>Loading…</p></div></td></tr>`;
+  try {
+    const reviews = await sb('reviews?order=created_at.desc&limit=200');
+    if (!reviews.length) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">⭐</div><p>No reviews yet</p></div></td></tr>`; return; }
+    tbody.innerHTML = reviews.map(r => `<tr>
+      <td>${r.photo ? `<img src="${escAdm(r.photo)}" alt="" loading="lazy" style="width:50px;height:50px;border-radius:8px;object-fit:cover">` : `<div style="width:50px;height:50px;border-radius:8px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:20px">👤</div>`}</td>
+      <td><strong>${escAdm(r.customer_name)}</strong>${r.product_name ? `<div style="font-size:11px;color:var(--muted)">${escAdm(r.product_name)}</div>` : ''}</td>
+      <td>${'⭐'.repeat(Math.max(0, Math.min(5, +r.rating || 5)))}</td>
+      <td style="max-width:240px;font-size:13px">${escAdm(r.comment || '')}</td>
+      <td><span class="tag ${r.approved ? 'tag-delivered' : 'tag-pending'}">${r.approved ? 'Published' : 'Pending'}</span></td>
+      <td style="white-space:nowrap">${!r.approved ? `<button class="btn-sm btn-verify" data-act="approveReview" data-id="${r.id}">Approve</button> ` : `<button class="btn-sm btn-edit" data-act="hideReview" data-id="${r.id}">Hide</button> `}
+        <button class="btn-sm btn-danger" data-act="deleteReview" data-id="${r.id}">Delete</button></td></tr>`).join('');
+  } catch (e) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>Could not load reviews</p></div></td></tr>`; }
+}
+ACT.approveReview = async (id) => { try { await sb('reviews?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ approved: true }) }); showToast('Review published ✓'); renderReviewsTable(); } catch (e) { showToast('Error', 'error'); } };
+ACT.hideReview = async (id) => { try { await sb('reviews?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ approved: false }) }); showToast('Review hidden'); renderReviewsTable(); } catch (e) { showToast('Error', 'error'); } };
+ACT.deleteReview = async (id) => { if (!confirm('Delete this review?')) return; try { await sb('reviews?id=eq.' + id, { method: 'DELETE', prefer: 'return=minimal' }); showToast('Review deleted'); renderReviewsTable(); } catch (e) { showToast('Error', 'error'); } };
 
-    <!-- PASSWORD -->
-    <div class="section-card" style="margin-bottom:20px">
-      <div class="section-card-header"><span class="section-card-title">Change Admin Password</span></div>
-      <div style="padding:20px;max-width:400px">
-        <div class="form-group"><label>Current Password</label><input type="password" id="currPass" placeholder="Current password"></div>
-        <div class="form-group"><label>New Password</label><input type="password" id="newPass" placeholder="Min 6 characters"></div>
-        <div class="form-group"><label>Confirm New Password</label><input type="password" id="confPass" placeholder="Confirm new password"></div>
-        <button class="btn-primary" onclick="changePassword()">Update Password</button>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px">Saved permanently in Supabase.</p>
-      </div>
-    </div>
-
-    <!-- DANGER -->
+/* ══════════ COUPONS & OFFERS ══════════ */
+let allCoupons = [], showIssued = false;
+const couponDesc = (c) => c.kind === 'percent' ? `${+c.amount}% off${+c.max_discount ? ` (max ${money(c.max_discount)})` : ''}` : c.kind === 'flat' ? `${money(c.amount)} off` : 'Free delivery';
+async function renderCouponsPage() {
+  const el = $('couponsContent');
+  el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">⏳ Loading…</div>';
+  try { allCoupons = await sb('coupons?order=created_at.desc&limit=500'); }
+  catch (e) {
+    el.innerHTML = `<div class="section-card"><div class="empty-state"><div class="icon">🏷️</div><p>${tableMissing(e) ? SETUP_HINT : 'Could not load coupons.<br><small>' + escAdm(e.message).slice(0, 160) + '</small>'}</p></div></div>`; return;
+  }
+  const mine = allCoupons.filter(c => !c.issued_from), issued = allCoupons.filter(c => c.issued_from);
+  const list = showIssued ? allCoupons : mine;
+  const now = Date.now();
+  const state = (c) => !c.active ? ['Off', 'tag-unpaid'] : (c.expires_at && new Date(c.expires_at) < now) ? ['Expired', 'tag-cancelled'] : (c.max_uses && (c.used_count || 0) >= c.max_uses) ? ['Used up', 'tag-cancelled'] : ['Running', 'tag-delivered'];
+  el.innerHTML = `
     <div class="section-card">
-      <div class="section-card-header"><span class="section-card-title" style="color:var(--danger)">Danger Zone</span></div>
-      <div style="padding:20px">
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Permanent actions — cannot be undone.</p>
-        <button class="btn-sm btn-danger" style="padding:9px 18px;font-size:13px" onclick="clearAllOrders()">🗑 Clear All Orders</button>
-      </div>
+      <div class="section-card-header"><span class="section-card-title">Coupons &amp; offers</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-add" data-act="newCoupon">+ New coupon</button></div></div>
+      <p style="font-size:13px;color:var(--muted);padding:0 0 12px">Customers type these at checkout. Switch a coupon <b>Off</b> any time to stop it instantly. Codes used by the Spin wheel, Scratch card and Quiz must be listed here and switched on, otherwise they won’t be given out.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Code</th><th>Offer</th><th>Min. order</th><th>Used</th><th>Valid till</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${list.length ? list.map(c => { const [st, cls] = state(c); return `<tr style="${st === 'Running' ? '' : 'opacity:.7'}">
+          <td><strong style="font-family:ui-monospace,Menlo,monospace">${escAdm(c.code)}</strong>${c.label ? `<div style="font-size:11px;color:var(--muted)">${escAdm(c.label)}</div>` : ''}</td>
+          <td>${escAdm(couponDesc(c))}</td><td>${+c.min_order ? money(c.min_order) : '—'}</td>
+          <td>${+c.used_count || 0}${c.max_uses ? ' / ' + c.max_uses : ''}</td>
+          <td style="font-size:12px">${c.expires_at ? dShort(c.expires_at) : 'No expiry'}</td>
+          <td><span class="tag ${cls}">${st}</span></td>
+          <td style="white-space:nowrap">
+            <button class="btn-sm ${c.active ? 'btn-edit' : 'btn-verify'}" data-act="toggleCoupon" data-id="${c.id}">${c.active ? 'Turn off' : 'Turn on'}</button>
+            <button class="btn-sm btn-view" data-act="editCoupon" data-id="${c.id}" style="margin-left:4px">Edit</button>
+            <button class="btn-sm btn-danger" data-act="deleteCoupon" data-id="${c.id}" style="margin-left:4px">Del</button></td></tr>`; }).join('')
+          : `<tr><td colspan="7"><div class="empty-state"><div class="icon">🏷️</div><p>No coupons yet — create your first one.</p></div></td></tr>`}</tbody></table></div>
+      ${issued.length ? `<div style="padding:12px 0 0;font-size:12px;color:var(--muted)">${issued.length} single-use code${issued.length > 1 ? 's' : ''} given out by the games. <a href="#" data-act="toggleIssued" style="color:var(--amber);font-weight:600">${showIssued ? 'Hide them' : 'Show them'}</a>
+        ${issued.length > 20 ? ` · <a href="#" data-act="cleanIssued" style="color:var(--danger)">Delete used/expired ones</a>` : ''}</div>` : ''}
     </div>`;
+}
+ACT.toggleIssued = () => { showIssued = !showIssued; renderCouponsPage(); };
+ACT.cleanIssued = async () => {
+  const dead = allCoupons.filter(c => c.issued_from && ((c.max_uses && (c.used_count || 0) >= c.max_uses) || (c.expires_at && new Date(c.expires_at) < Date.now())));
+  if (!dead.length) { showToast('Nothing to clean', 'info'); return; }
+  if (!confirm(`Delete ${dead.length} used/expired game codes?`)) return;
+  try { await sb('coupons?id=in.(' + dead.map(c => +c.id).join(',') + ')', { method: 'DELETE', prefer: 'return=minimal' }); showToast('Cleaned ✓'); renderCouponsPage(); } catch (e) { showToast('Error', 'error'); }
+};
+function couponForm(c) {
+  c = c || { code: '', kind: 'percent', amount: 10, min_order: 0, max_discount: '', max_uses: '', expires_at: null, label: '', active: true };
+  const exp = c.expires_at ? new Date(new Date(c.expires_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '';
+  $('orderModalBox').innerHTML = `
+    <div class="modal-header"><h3>${c.id ? 'Edit coupon' : 'New coupon'}</h3><button class="btn-close" onclick="closeOrderModal()" aria-label="Close">×</button></div>
+    <div class="form-group"><label>Code *</label><input type="text" id="cpCode" value="${escAdm(c.code)}" maxlength="20" placeholder="e.g. DIWALI10" style="text-transform:uppercase;font-family:ui-monospace,Menlo,monospace" ${c.id ? 'readonly' : ''}></div>
+    <div class="form-group"><label>Type</label><select id="cpKind" onchange="cpKindChanged()">
+      <option value="percent" ${c.kind === 'percent' ? 'selected' : ''}>Percentage off</option>
+      <option value="flat" ${c.kind === 'flat' ? 'selected' : ''}>Flat amount off (₹)</option>
+      <option value="freeship" ${c.kind === 'freeship' ? 'selected' : ''}>Free delivery</option></select></div>
+    <div class="form-group" id="cpAmtRow"><label id="cpAmtLbl">Amount</label><input type="number" id="cpAmount" value="${escAdm(c.amount)}" min="1" step="1"></div>
+    <div class="form-group" id="cpMaxRow"><label>Maximum discount (₹) <span style="font-weight:400;color:var(--muted)">— optional cap for % offers</span></label><input type="number" id="cpMaxDisc" value="${escAdm(c.max_discount || '')}" min="0" placeholder="No cap"></div>
+    <div class="form-group"><label>Minimum order (₹)</label><input type="number" id="cpMin" value="${escAdm(c.min_order || 0)}" min="0"></div>
+    <div class="form-group"><label>Valid until <span style="font-weight:400;color:var(--muted)">— optional</span></label><input type="date" id="cpExp" value="${exp}"></div>
+    <div class="form-group"><label>Total uses allowed <span style="font-weight:400;color:var(--muted)">— blank = unlimited</span></label><input type="number" id="cpMaxUses" value="${escAdm(c.max_uses || '')}" min="1" placeholder="Unlimited"></div>
+    <div class="form-group"><label>Short note <span style="font-weight:400;color:var(--muted)">— for you</span></label><input type="text" id="cpLabel" value="${escAdm(c.label || '')}" maxlength="60" placeholder="e.g. Diwali sale"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:14px"><input type="checkbox" id="cpActive" ${c.active !== false ? 'checked' : ''}> Running (customers can use it)</label>
+    <div class="modal-actions"><button class="btn-cancel-m" onclick="closeOrderModal()">Cancel</button><button class="btn-save" data-act="saveCoupon" data-id="${c.id || ''}">Save coupon</button></div>`;
+  $('orderModal').classList.add('show'); cpKindChanged();
+}
+function cpKindChanged() {
+  const k = $('cpKind').value;
+  $('cpAmtRow').style.display = k === 'freeship' ? 'none' : 'block'; $('cpMaxRow').style.display = k === 'percent' ? 'block' : 'none';
+  $('cpAmtLbl').textContent = k === 'percent' ? 'Percent off (1–100)' : 'Rupees off';
+}
+ACT.newCoupon = () => couponForm();
+ACT.editCoupon = (id) => couponForm(allCoupons.find(c => String(c.id) === String(id)));
+ACT.toggleCoupon = async (id) => {
+  const c = allCoupons.find(x => String(x.id) === String(id)); if (!c) return;
+  try { await sb('coupons?id=eq.' + c.id, { method: 'PATCH', body: JSON.stringify({ active: !c.active }), prefer: 'return=minimal' }); showToast(c.active ? 'Coupon turned off' : 'Coupon is running ✓', 'info'); renderCouponsPage(); }
+  catch (e) { showToast('Error', 'error'); }
+};
+ACT.deleteCoupon = async (id) => {
+  const c = allCoupons.find(x => String(x.id) === String(id)); if (!c) return;
+  if (!confirm(`Delete coupon ${c.code}? (To pause it, use “Turn off” instead.)`)) return;
+  try { await sb('coupons?id=eq.' + c.id, { method: 'DELETE', prefer: 'return=minimal' }); showToast('Coupon deleted'); renderCouponsPage(); } catch (e) { showToast('Error', 'error'); }
+};
+ACT.saveCoupon = async (id) => {
+  const code = $('cpCode').value.trim().toUpperCase(), kind = $('cpKind').value;
+  const amount = kind === 'freeship' ? 0 : parseFloat($('cpAmount').value), min = parseInt($('cpMin').value) || 0;
+  const maxd = parseInt($('cpMaxDisc').value) || null, maxUses = parseInt($('cpMaxUses').value) || null;
+  const expV = $('cpExp').value, expires = expV ? new Date(expV + 'T23:59:59').toISOString() : null;
+  if (!/^[A-Z0-9_-]{3,20}$/.test(code)) { showToast('Code: 3–20 letters / numbers (no spaces)', 'error'); return; }
+  if (kind === 'percent' && !(amount >= 1 && amount <= 100)) { showToast('Percent must be between 1 and 100', 'error'); return; }
+  if (kind === 'flat' && !(amount > 0)) { showToast('Enter the rupees off', 'error'); return; }
+  const row = { kind, amount, min_order: min, max_discount: kind === 'percent' ? maxd : null, max_uses: maxUses, expires_at: expires, label: $('cpLabel').value.trim() || null, active: $('cpActive').checked };
+  try {
+    if (id) await sb('coupons?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(row), prefer: 'return=minimal' });
+    else await sb('coupons', { method: 'POST', body: JSON.stringify({ code, used_count: 0, ...row }), prefer: 'return=minimal' });
+    closeOrderModal(); showToast('Coupon saved ✓'); renderCouponsPage();
+  } catch (e) { showToast(/duplicate|23505|409/i.test(e.message) ? 'That code already exists' : 'Error saving: ' + String(e.message).slice(0, 100), 'error'); }
+};
 
+/* ══════════ TRAFFIC ══════════ */
+let trafficDays = 7;
+async function renderTrafficPage() {
+  const el = $('trafficContent');
+  const siteUrl = location.origin + location.pathname.replace(/admin\/?(index\.html)?$/, '');
+  el.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted)">⏳ Loading traffic…</div>`;
+  let rows;
+  try {
+    const since = new Date(Date.now() - (trafficDays === 1 ? 1 : trafficDays) * 864e5);
+    if (trafficDays === 1) since.setTime(new Date().setHours(0, 0, 0, 0));
+    rows = await sbAll('site_events?select=kind,path,ref,visitor,source,device,created_at&order=created_at.asc&created_at=gte.' + encodeURIComponent(since.toISOString()), 1000, 30);
+  } catch (e) {
+    el.innerHTML = `<div class="section-card"><div class="empty-state"><div class="icon">📈</div><p>${tableMissing(e) ? SETUP_HINT : 'Could not load traffic.<br><small>' + escAdm(e.message).slice(0, 160) + '</small>'}</p></div></div>`; return;
+  }
+  const uniq = (arr) => new Set(arr.map(r => r.visitor)).size;
+  const by = (k) => rows.filter(r => r.kind === k);
+  const views = by('view'), prod = by('product'), cart = by('cart'), chk = by('checkout'), ord = by('order');
+  const visitors = uniq(views.length ? views : rows);
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  // per-day
+  const days = []; const base = new Date(); base.setHours(0, 0, 0, 0);
+  const nDays = trafficDays === 1 ? 1 : trafficDays;
+  for (let i = nDays - 1; i >= 0; i--) { const d = new Date(base.getTime() - i * 864e5); days.push({ key: d.toDateString(), label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), views: 0, vis: new Set() }); }
+  views.forEach(r => { const k = new Date(r.created_at).toDateString(); const d = days.find(x => x.key === k); if (d) { d.views++; d.vis.add(r.visitor); } });
+  const maxV = Math.max(1, ...days.map(d => d.views));
+  const tally = (list, f) => { const m = new Map(); list.forEach(r => { const k = f(r) || '—'; if (!m.has(k)) m.set(k, { n: 0, v: new Set() }); const o = m.get(k); o.n++; o.v.add(r.visitor); }); return [...m.entries()].map(([k, o]) => ({ k, n: o.n, v: o.v.size })).sort((a, b) => b.v - a.v || b.n - a.n); };
+  const srcs = tally(views, r => r.source), top = tally(prod, r => r.ref).slice(0, 8), pages = tally(views, r => r.path).slice(0, 6);
+  const mob = uniq(views.filter(r => r.device === 'mobile')), desk = uniq(views.filter(r => r.device !== 'mobile'));
+  const bar = (n, max, color = 'var(--amber)') => `<div style="flex:1;background:var(--warm);border-radius:6px;height:10px;overflow:hidden"><div style="width:${Math.max(2, Math.round(n / Math.max(1, max) * 100))}%;height:100%;background:${color}"></div></div>`;
+  const listRows = (arr, label) => arr.length ? arr.map(x => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px"><div style="width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escAdm(x.k)}">${escAdm(x.k)}</div>${bar(x.v, arr[0].v)}<div style="width:70px;text-align:right;color:var(--muted)">${x.v} <span style="font-size:11px">${label}</span></div></div>`).join('') : '<p style="color:var(--muted);font-size:13px;padding:8px 0">No data yet.</p>';
+  const funnel = [['Visitors', uniq(views)], ['Viewed a product', uniq(prod)], ['Added to cart', uniq(cart)], ['Started checkout', uniq(chk)], ['Placed an order', uniq(ord)]];
+  const rangeBtn = (d, t) => `<button class="btn-add" data-act="trafficRange" data-id="${d}" style="background:${trafficDays === d ? 'var(--amber)' : 'var(--muted)'}">${t}</button>`;
+  el.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">${rangeBtn(1, 'Today')}${rangeBtn(7, '7 days')}${rangeBtn(30, '30 days')}${rangeBtn(90, '90 days')}
+      <span style="font-size:12px;color:var(--muted);margin-left:auto">Your own visits (while logged in to admin) aren’t counted.</span></div>
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-icon">👁</div><div class="stat-num">${visitors.toLocaleString('en-IN')}</div><div class="stat-label">Unique visitors</div></div>
+      <div class="stat-card"><div class="stat-icon">📄</div><div class="stat-num">${views.length.toLocaleString('en-IN')}</div><div class="stat-label">Page views</div></div>
+      <div class="stat-card"><div class="stat-icon">🛒</div><div class="stat-num">${uniq(cart)}</div><div class="stat-label">Added to cart</div><div class="stat-sub">${pct(uniq(cart), uniq(views))} of visitors</div></div>
+      <div class="stat-card"><div class="stat-icon">🛍</div><div class="stat-num">${uniq(ord)}</div><div class="stat-label">Orders placed</div><div class="stat-sub">${pct(uniq(ord), uniq(views))} of visitors</div></div>
+    </div>
+    ${!rows.length ? `<div class="section-card" style="margin-bottom:20px"><div style="padding:6px 0;font-size:14px;line-height:1.6">No visits recorded in this period yet. Tracking starts as soon as the new website files are live — give it a day, then share your shop link on Instagram / WhatsApp and come back here.</div></div>` : ''}
+    <div class="section-card" style="margin-bottom:20px"><div class="section-card-header"><span class="section-card-title">Visits per day</span></div>
+      <div style="display:flex;align-items:flex-end;gap:${nDays > 30 ? 1 : 4}px;height:140px;padding:8px 0 0;overflow-x:auto">${days.map(d => `<div title="${d.label}: ${d.views} views, ${d.vis.size} visitors" style="flex:1;min-width:${nDays > 30 ? 4 : 14}px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><div style="width:100%;background:var(--amber);border-radius:4px 4px 0 0;height:${d.views ? Math.max(3, Math.round(d.views / maxV * 100)) : 0}%"></div></div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding-top:6px"><span>${days[0].label}</span><span>${days[days.length - 1].label}</span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:20px">
+      <div class="section-card"><div class="section-card-header"><span class="section-card-title">Where visitors come from</span></div>${listRows(srcs.slice(0, 8), 'visitors')}</div>
+      <div class="section-card"><div class="section-card-header"><span class="section-card-title">From visit to order</span></div>
+        ${funnel.map(([t, n]) => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px"><div style="width:42%">${t}</div>${bar(n, funnel[0][1] || 1, 'var(--success)')}<div style="width:70px;text-align:right;color:var(--muted)">${n}</div></div>`).join('')}</div>
+      <div class="section-card"><div class="section-card-header"><span class="section-card-title">Most viewed products</span></div>${listRows(top, 'visitors')}</div>
+      <div class="section-card"><div class="section-card-header"><span class="section-card-title">Devices &amp; pages</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px"><div style="width:42%">📱 Mobile</div>${bar(mob, Math.max(mob, desk))}<div style="width:70px;text-align:right;color:var(--muted)">${mob}</div></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px"><div style="width:42%">🖥 Desktop</div>${bar(desk, Math.max(mob, desk), 'var(--info)')}<div style="width:70px;text-align:right;color:var(--muted)">${desk}</div></div>
+        <div style="height:10px"></div>${listRows(pages, 'visitors')}</div>
+    </div>
+    <div class="section-card"><div class="section-card-header"><span class="section-card-title">🔗 Track where your followers come from</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.6">Put a different link in each place you share the shop. The “Where visitors come from” list then shows which one actually brings people.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="utmName" class="table-search" placeholder="Where will you share it? e.g. instagram-bio" value="instagram" style="flex:1;min-width:180px">
+        <button class="btn-add" data-act="makeUtm">Make link</button></div>
+      <div id="utmOut" style="margin-top:10px;font-size:13px;word-break:break-all"></div>
+    </div>`;
+  ACT.makeUtm.site = siteUrl;
+}
+ACT.trafficRange = (d) => { trafficDays = +d; renderTrafficPage(); };
+ACT.makeUtm = () => {
+  const n = ($('utmName').value || 'share').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 30) || 'share';
+  const url = (ACT.makeUtm.site || location.origin + '/') + '?utm_source=' + n;
+  $('utmOut').innerHTML = `<code style="background:var(--warm);padding:6px 10px;border-radius:8px;display:inline-block">${escAdm(url)}</code> <button class="btn-sm btn-edit" data-act="copyUtm" data-id="${escAdm(url)}">Copy</button>`;
+};
+ACT.copyUtm = async (url) => { try { await navigator.clipboard.writeText(url); showToast('Link copied ✓', 'info'); } catch (e) { showToast('Select and copy the link manually', 'info'); } };
+
+/* ══════════ SETTINGS · PAYMENTS · QR ══════════ */
+const SET_KEYS = ['store_announcement', 'store_wa', 'pay_upi_id', 'pay_upi_name', 'pay_methods', 'pay_bank', 'pay_cod_note', 'quiz_coupon'];
+async function renderSettingsPage() {
+  const root = $('settingsContent');
+  root.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">⏳ Loading…</div>';
+  let s = {}; try { s = await DB.getSettings(SET_KEYS); } catch (e) {}
+  let m = { upi: true, cod: true, bank: false }; try { m = { ...m, ...JSON.parse(s.pay_methods || '{}') }; } catch (e) {}
+  const card = (title, body, extra = '') => `<div class="section-card" style="margin-bottom:20px"><div class="section-card-header"><span class="section-card-title">${title}</span>${extra}</div><div style="padding:6px 0 4px">${body}</div></div>`;
+  const chk = (id, on, label, hint) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="margin-top:3px;width:17px;height:17px"><span><b style="font-size:14px">${label}</b><br><span style="font-size:12px;color:var(--muted)">${hint}</span></span></label>`;
+  root.innerHTML =
+    card('💳 Payments &amp; checkout', `
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">These control what customers see when they pay. Changes show on the shop within about 5 minutes.</p>
+      <div style="max-width:520px">
+      <div class="form-group"><label>Your UPI ID</label><input type="text" id="setUpi" value="${escAdm(s.pay_upi_id || '')}" placeholder="e.g. priya@okaxis" autocapitalize="off" autocomplete="off"></div>
+      <div class="form-group"><label>Name shown in the UPI app</label><input type="text" id="setUpiName" value="${escAdm(s.pay_upi_name || 'Resin Aura By Priya')}" maxlength="40"></div>
+      <div style="margin:4px 0 14px">
+        ${chk('setMUpi', m.upi, '📱 UPI', 'PhonePe / GPay / Paytm buttons open the customer’s app with the amount filled in. Needs your UPI ID above.')}
+        ${chk('setMCod', m.cod, '💵 Cash on delivery', 'Customer pays when the order arrives.')}
+        ${chk('setMBank', m.bank, '🏦 Bank transfer', 'Customer sees the bank details below.')}
+      </div>
+      <div class="form-group"><label>Bank details <span style="font-weight:400;color:var(--muted)">— shown when bank transfer is on</span></label><textarea id="setBank" placeholder="Account name:&#10;Account no.:&#10;IFSC:&#10;Bank / branch:" style="height:110px">${escAdm(s.pay_bank || '')}</textarea></div>
+      <div class="form-group"><label>Cash-on-delivery message <span style="font-weight:400;color:var(--muted)">— optional</span></label><textarea id="setCod" placeholder="e.g. We’ll call to confirm before dispatch. Keep exact change ready.">${escAdm(s.pay_cod_note || '')}</textarea></div>
+      <button class="btn-primary" data-act="savePayments" style="max-width:260px">Save payment settings</button></div>`)
+  + card('📷 UPI QR codes', `<p style="font-size:13px;color:var(--muted);margin-bottom:16px">On a computer, customers see these QR codes to scan with their phone. Upload the QR from each app.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px" id="qrGrid"><div style="text-align:center;padding:20px;color:var(--muted)">⏳ Loading QR codes…</div></div>`)
+  + card('📣 Shop announcement &amp; WhatsApp', `<div style="max-width:520px">
+      <div class="form-group"><label>Announcement bar <span style="font-weight:400;color:var(--muted)">— leave empty to hide</span></label><input type="text" id="setAnn" value="${escAdm(s.store_announcement || '')}" maxlength="140" placeholder="e.g. 🎁 Free gift wrapping on every order this week!"></div>
+      <div class="form-group"><label>WhatsApp number for orders &amp; chat <span style="font-weight:400;color:var(--muted)">— 10 digits</span></label><input type="tel" id="setWa" value="${escAdm(s.store_wa || '')}" maxlength="14" placeholder="9330392779"></div>
+      <div class="form-group"><label>Coupon given for a high quiz score <span style="font-weight:400;color:var(--muted)">— must be a running coupon</span></label><input type="text" id="setQuiz" value="${escAdm(s.quiz_coupon == null ? 'QUIZWIN' : s.quiz_coupon)}" maxlength="20" placeholder="QUIZWIN" style="text-transform:uppercase"></div>
+      <button class="btn-primary" data-act="saveStoreInfo" style="max-width:260px">Save</button></div>`)
+  + renderBroadcastPanel()
+  + card('🔑 Change admin password', `<div style="max-width:400px">
+      <div class="form-group"><label>Current password</label><input type="password" id="currPass" autocomplete="current-password"></div>
+      <div class="form-group"><label>New password</label><input type="password" id="newPass" placeholder="At least 8 characters" autocomplete="new-password"></div>
+      <div class="form-group"><label>Confirm new password</label><input type="password" id="confPass" autocomplete="new-password"></div>
+      <button class="btn-primary" data-act="changePassword">Update password</button></div>`)
+  + card('🧹 Housekeeping', `<div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-sm btn-edit" style="padding:9px 16px;font-size:13px" data-act="trimTraffic">Delete traffic data older than 90 days</button>
+      <button class="btn-sm btn-danger" style="padding:9px 16px;font-size:13px" data-act="clearAllOrders">🗑 Clear ALL orders</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">These can’t be undone.</p>`);
   loadQRGrid();
 }
-
-async function loadQRGrid(){
-  const QRS=[{id:'phonepe',label:'PhonePe',color:'#5f259f'},{id:'gpay',label:'Google Pay',color:'#1a73e8'},{id:'paytm',label:'Paytm',color:'#002970'}];
-  const grid=document.getElementById('qrGrid');
-  if(!grid)return;
-
-  // Build grid first
-  grid.innerHTML=QRS.map(q=>`
+async function saveSettings(map) {
+  const keys = Object.keys(map);
+  await Promise.all(keys.map(k => DB.setSetting(k, map[k])));
+  try { sessionStorage.removeItem('ra_settings_v1'); } catch (e) {}
+}
+ACT.savePayments = async (_, btn) => {
+  const upi = $('setUpi').value.trim().toLowerCase();
+  const methods = { upi: $('setMUpi').checked, cod: $('setMCod').checked, bank: $('setMBank').checked };
+  if (upi && !/^[a-z0-9._-]{2,}@[a-z][a-z0-9.-]{1,}$/.test(upi)) { showToast('That UPI ID doesn’t look right (e.g. name@bank)', 'error'); return; }
+  if (methods.upi && !upi) { showToast('Add your UPI ID, or turn UPI off', 'error'); return; }
+  if (methods.bank && !$('setBank').value.trim()) { showToast('Add your bank details, or turn bank transfer off', 'error'); return; }
+  if (!methods.upi && !methods.cod && !methods.bank) { showToast('Keep at least one payment method on', 'error'); return; }
+  btn.disabled = true;
+  try {
+    await saveSettings({ pay_upi_id: upi, pay_upi_name: $('setUpiName').value.trim() || 'Resin Aura By Priya', pay_methods: JSON.stringify(methods), pay_bank: $('setBank').value.trim(), pay_cod_note: $('setCod').value.trim() });
+    showToast('Payment settings saved ✓');
+  } catch (e) { showToast('Error saving: ' + String(e.message).slice(0, 100), 'error'); }
+  finally { btn.disabled = false; }
+};
+ACT.saveStoreInfo = async (_, btn) => {
+  const wa = $('setWa').value.replace(/\D/g, '').slice(-10);
+  if ($('setWa').value.trim() && wa.length !== 10) { showToast('WhatsApp number should be 10 digits', 'error'); return; }
+  btn.disabled = true;
+  try {
+    await saveSettings({ store_announcement: $('setAnn').value.trim(), store_wa: wa, quiz_coupon: $('setQuiz').value.trim().toUpperCase() });
+    showToast('Saved ✓');
+  } catch (e) { showToast('Error saving: ' + String(e.message).slice(0, 100), 'error'); }
+  finally { btn.disabled = false; }
+};
+async function loadQRGrid() {
+  const QRS = [{ id: 'phonepe', label: 'PhonePe', color: '#5f259f' }, { id: 'gpay', label: 'Google Pay', color: '#1a73e8' }, { id: 'paytm', label: 'Paytm', color: '#002970' }];
+  const grid = $('qrGrid'); if (!grid) return;
+  grid.innerHTML = QRS.map(q => `
     <div style="background:var(--cream);border-radius:12px;padding:16px;text-align:center">
       <div style="font-weight:700;color:${q.color};margin-bottom:10px;font-size:14px">${q.label}</div>
-      <div id="qr-wrap-${q.id}" style="width:130px;height:130px;margin:0 auto 12px;border-radius:10px;border:2px dashed #e0d0c0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff">
-        <span style="font-size:12px;color:var(--muted)">No QR yet</span>
-      </div>
-      <label style="display:inline-block;background:var(--amber);color:#fff;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s" onmouseover="this.style.background='#a85a24'" onmouseout="this.style.background='var(--amber)'">
-        📷 Upload QR
-        <input type="file" accept="image/*" style="display:none" onchange="uploadQR(this,'${q.id}','${q.label}')">
-      </label>
+      <div id="qr-wrap-${q.id}" style="width:130px;height:130px;margin:0 auto 12px;border-radius:10px;border:2px dashed #e0d0c0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff"><span style="font-size:12px;color:var(--muted)">No QR yet</span></div>
+      <label style="display:inline-block;background:var(--amber);color:#fff;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer">📷 Upload QR
+        <input type="file" accept="image/*" style="display:none" data-change="uploadQR" data-id="${q.id}"></label>
     </div>`).join('');
-
-  // Load existing QRs
-  for(const q of QRS){
-    try{
-      const val=await DB.getQR(q.id);
-      if(val){
-        const wrap=document.getElementById('qr-wrap-'+q.id);
-        if(wrap) wrap.innerHTML=`<img src="${val}" style="width:100%;height:100%;object-fit:contain" alt="${q.label} QR">`;
-      }
-    }catch(e){}
+  for (const q of QRS) {
+    try { const val = await DB.getQR(q.id); const w = $('qr-wrap-' + q.id); if (val && w) w.innerHTML = `<img src="${escAdm(val)}" style="width:100%;height:100%;object-fit:contain" alt="${q.label} QR">`; } catch (e) {}
   }
 }
-
-function uploadQR(input,name,label){
-  const f=input.files[0];if(!f)return;
-  const reader=new FileReader();
-  reader.onload=async(e)=>{
-    const data=e.target.result;
-    try{
-      await DB.setQR(name,data);
-      const wrap=document.getElementById('qr-wrap-'+name);
-      if(wrap) wrap.innerHTML=`<img src="${data}" style="width:100%;height:100%;object-fit:contain" alt="${label} QR">`;
-      showToast(label+' QR uploaded ✓');
-    }catch(err){showToast('Error saving QR','error');}
-  };
-  reader.readAsDataURL(f);
-}
-
-/* ── PASSWORD ── */
-async function changePassword(){
-  const curr=document.getElementById('currPass')?.value;
-  const nw=document.getElementById('newPass')?.value;
-  const conf=document.getElementById('confPass')?.value;
-  if(!curr||!nw||!conf){alert('Please fill all fields.');return;}
-  if(!adminCreds)await loadAdminCreds();
-  if(curr!==adminCreds.password){alert('Current password is incorrect.');return;}
-  if(nw.length<6){alert('New password must be at least 6 characters.');return;}
-  if(nw!==conf){alert('Passwords do not match.');return;}
-  try{
-    await DB.updateAdminPass(nw);
-    adminCreds.password=nw;
-    document.getElementById('currPass').value='';
-    document.getElementById('newPass').value='';
-    document.getElementById('confPass').value='';
-    showToast('Password updated permanently ✓');
-  }catch(e){showToast('Error updating password','error');}
-}
-
-async function clearAllOrders(){
-  if(!confirm('Delete ALL orders permanently? Cannot be undone!'))return;
-  try{
-    await DB.deleteAllOrders();
-    allOrders=[];updatePendingBadge();renderDashboard();showToast('All orders cleared');
-  }catch(e){showToast('Error clearing','error');}
-}
-
-/* ── TOAST ── */
-function showToast(msg,type='success'){
-  const t=document.getElementById('toast');
-  t.textContent=msg;
-  t.style.background=type==='error'?'#c0392b':type==='info'?'#2980b9':'#2d7a4f';
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2800);
-}
-
-document.getElementById('productModal').addEventListener('click',function(e){if(e.target===this)closeProductModal();});
-document.getElementById('orderModal').addEventListener('click',function(e){if(e.target===this)closeOrderModal();});
-
-checkAdminSession();
-loadAdminCreds();
-/* ══════════════════════════════
-   COMMUNITY FEED ADMIN
-══════════════════════════════ */
-let allCommunityPosts = [];
-let allCommunityComments = {};
-
-async function renderCommunityPage() {
-  const content = document.getElementById('communityContent');
-  content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">⏳ Loading posts...</div>';
+ACT.uploadQR = async (name, input) => {
+  const f = input.files[0]; if (!f) return;
   try {
-    allCommunityPosts = await sb('community_posts?order=created_at.desc');
-    content.innerHTML = `
-      <div class="section-card">
-        <div class="section-card-header">
-          <span class="section-card-title">Community Posts (${allCommunityPosts.length})</span>
-          <a href="../community.html" target="_blank" class="btn-add" style="text-decoration:none">🌸 Open Feed</a>
-        </div>
-        ${allCommunityPosts.length === 0 ? `<div class="empty-state"><div class="icon">🌸</div><p>No posts yet</p></div>` : `
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Author</th><th>Post</th><th>Image</th><th>Likes</th><th>Comments</th><th>Date</th><th>Actions</th></tr></thead>
-            <tbody id="communityBody">${renderCommunityRows()}</tbody>
-          </table>
-        </div>`}
-      </div>`;
-  } catch(e) {
-    content.innerHTML = `<div class="section-card"><div class="empty-state"><div class="icon">⚠️</div><p>Error loading community posts.<br><small>${e.message}</small></p></div></div>`;
-  }
-}
-
-function renderCommunityRows() {
-  return allCommunityPosts.map(post => {
-    const date = post.created_at ? new Date(post.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'2-digit'}) : '—';
-    const textPreview = post.text ? post.text.substring(0, 80) + (post.text.length > 80 ? '...' : '') : '<em style="color:var(--muted)">No text</em>';
-    const imgCell = post.image ? `<img src="${post.image}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="adminViewImg('${post.image.replace(/'/g,"\\'")}')">` : '—';
-    return `<tr>
-      <td>
-        <strong style="font-size:13px">${escAdm(post.author_name || 'Unknown')}</strong>
-        <div style="font-size:11px;color:var(--muted)">${escAdm(post.author_email || '')}</div>
-      </td>
-      <td style="max-width:200px;font-size:13px">${textPreview}</td>
-      <td>${imgCell}</td>
-      <td style="text-align:center"><strong>${post.likes || 0}</strong></td>
-      <td style="text-align:center"><strong>${post.comments_count || 0}</strong>
-        <button onclick="viewPostComments('${post.id}')" style="background:none;border:none;color:var(--amber);cursor:pointer;font-size:11px;display:block;margin-top:2px">view</button>
-      </td>
-      <td style="font-size:12px;color:var(--muted)">${date}</td>
-      <td><button class="btn-delete" onclick="adminDeletePost('${post.id}')">Delete</button></td>
-    </tr>`;
-  }).join('');
-}
-
-async function adminDeletePost(postId) {
-  if (!confirm('Delete this post and all its comments?')) return;
+    let data = await shrinkImage(f, { max: 700, mime: 'image/png' });
+    if (kbOf(data) > 300) data = await shrinkImage(f, { max: 700, quality: .92 });
+    await DB.setQR(name, data);
+    const w = $('qr-wrap-' + name); if (w) w.innerHTML = `<img src="${data}" style="width:100%;height:100%;object-fit:contain" alt="QR">`;
+    try { sessionStorage.removeItem('ra_settings_v1'); } catch (e) {}
+    showToast('QR saved ✓');
+  } catch (err) { showToast('Could not save the QR', 'error'); }
+  input.value = '';
+};
+ACT.changePassword = async () => {
+  const curr = $('currPass').value, nw = $('newPass').value, conf = $('confPass').value;
+  if (!curr || !nw || !conf) { showToast('Please fill all fields', 'error'); return; }
+  if (!adminCreds && !(await loadAdminCreds())) { showToast('Could not reach the database', 'error'); return; }
+  try { if (!(await verifyAdminPass(curr))) { showToast('Current password is incorrect', 'error'); return; } } catch (e) { showToast(e.message, 'error'); return; }
+  if (nw.length < 8) { showToast('New password must be at least 8 characters', 'error'); return; }
+  if (nw !== conf) { showToast('Passwords do not match', 'error'); return; }
   try {
-    // Delete comments first
-    await sb('community_comments?post_id=eq.' + postId, { method: 'DELETE', prefer: 'return=minimal' });
-    await sb('community_posts?id=eq.' + postId, { method: 'DELETE', prefer: 'return=minimal' });
-    showToast('Post deleted');
-    renderCommunityPage();
-  } catch(e) { showToast('Error: ' + e.message, 'error'); }
-}
+    const stored = await hashAdminPw(nw, adminCreds.id).catch(() => nw);
+    await DB.setSetting('admin_password', stored); adminCreds.password = stored;
+    ['currPass', 'newPass', 'confPass'].forEach(i => $(i).value = '');
+    showToast('Password updated ✓');
+  } catch (e) { showToast('Error updating password', 'error'); }
+};
+ACT.clearAllOrders = async () => {
+  if (!confirm('Delete ALL orders permanently? This cannot be undone!')) return;
+  if (prompt('Type DELETE to confirm') !== 'DELETE') { showToast('Cancelled', 'info'); return; }
+  try { await DB.deleteAllOrders(); allOrders = []; knownOrderIds.clear(); updatePendingBadge(); renderDashboard(); showToast('All orders cleared'); } catch (e) { showToast('Error clearing', 'error'); }
+};
+ACT.trimTraffic = async () => {
+  if (!confirm('Delete traffic records older than 90 days?')) return;
+  try { await sb('site_events?created_at=lt.' + encodeURIComponent(new Date(Date.now() - 90 * 864e5).toISOString()), { method: 'DELETE', prefer: 'return=minimal' }); showToast('Old traffic data deleted ✓'); }
+  catch (e) { showToast(tableMissing(e) ? 'Traffic table not set up yet' : 'Error', 'error'); }
+};
 
-async function viewPostComments(postId) {
-  try {
-    const comments = await sb('community_comments?post_id=eq.' + postId + '&order=created_at.asc');
-    const post = allCommunityPosts.find(p => p.id == postId);
-    const modal = document.getElementById('orderModal');
-    const box = document.getElementById('orderModalBox');
-    box.innerHTML = `
-      <div class="modal-header">
-        <h3>Comments on: ${escAdm((post?.text || 'Post').substring(0,40))}...</h3>
-        <button class="btn-close" onclick="closeOrderModal()">×</button>
-      </div>
-      ${comments.length === 0 ? '<p style="text-align:center;color:var(--muted);padding:24px">No comments yet</p>' : comments.map(c => `
-        <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--warm)">
-          <div style="flex:1">
-            <strong style="font-size:13px">${escAdm(c.author_name || 'User')}</strong>
-            <span style="font-size:11px;color:var(--muted);margin-left:8px">${escAdm(c.author_email || '')}</span>
-            <p style="font-size:13px;margin-top:4px;color:var(--text)">${escAdm(c.text)}</p>
-          </div>
-          <button class="btn-delete" onclick="adminDeleteComment('${c.id}','${postId}')" style="align-self:flex-start;flex-shrink:0">Del</button>
-        </div>`).join('')}`;
-    modal.classList.add('show');
-  } catch(e) { showToast('Error loading comments', 'error'); }
-}
-
-async function adminDeleteComment(commentId, postId) {
-  if (!confirm('Delete this comment?')) return;
-  try {
-    await sb('community_comments?id=eq.' + commentId, { method: 'DELETE', prefer: 'return=minimal' });
-    // Update comment count
-    const post = allCommunityPosts.find(p => p.id == postId);
-    if (post) post.comments_count = Math.max(0, (post.comments_count || 0) - 1);
-    showToast('Comment deleted');
-    await viewPostComments(postId);
-  } catch(e) { showToast('Error', 'error'); }
-}
-
-function adminViewImg(src) {
-  const modal = document.getElementById('orderModal');
-  const box = document.getElementById('orderModalBox');
-  box.innerHTML = `
-    <div class="modal-header"><h3>Post Image</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-    <div style="text-align:center;padding:12px"><img src="${src}" style="max-width:100%;max-height:60vh;border-radius:12px;object-fit:contain"></div>`;
-  modal.classList.add('show');
-}
-
-function escAdm(str) {
-  if (!str) return '';
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-/* ══════════════════════════════
-   MEDIA LIBRARY + OFFICIAL POSTS
-══════════════════════════════ */
-let mediaItems = [];   // from DB: community_media
-let officialPosts = [];
-
-async function renderMediaPage() {
-  const el = document.getElementById('mediaContent');
-  el.innerHTML = `
-  <div class="section-card" style="margin-bottom:20px">
-    <div class="section-card-header">
-      <span class="section-card-title">📤 Upload Media</span>
-    </div>
-    <div style="padding:0 0 16px">
-      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Upload images, videos, or audio files. You can then post them directly to the Community feed as official posts.</p>
-      <div id="uploadDropzone" style="border:2px dashed var(--warm);border-radius:14px;padding:36px;text-align:center;cursor:pointer;transition:border-color .2s;position:relative">
-        <input type="file" id="mediaFileInput" accept="image/*,video/*,audio/*" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="handleMediaUpload(this)">
-        <div style="font-size:40px;margin-bottom:10px">📁</div>
-        <div style="font-weight:600;color:var(--text);margin-bottom:4px">Click or drag files here</div>
-        <div style="font-size:12px;color:var(--muted)">Images (JPG, PNG), Videos (MP4), Audio (MP3) • Max 30MB per file</div>
-      </div>
-      <div id="uploadProgress" style="display:none;margin-top:12px">
-        <div style="background:var(--warm);border-radius:10px;overflow:hidden;height:8px">
-          <div id="uploadBar" style="height:100%;background:var(--amber);width:0%;transition:width .3s;border-radius:10px"></div>
-        </div>
-        <div id="uploadStatus" style="text-align:center;font-size:13px;color:var(--muted);margin-top:6px">Uploading...</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-card" style="margin-bottom:20px">
-    <div class="section-card-header">
-      <span class="section-card-title">📝 Post to Community Feed</span>
-      <span style="font-size:12px;color:var(--muted)">Official posts (from admin)</span>
-    </div>
-    <div style="padding:0 0 16px">
-      <textarea id="officialPostText" placeholder="Write your post caption..." maxlength="1000"
-        style="width:100%;border:1.5px solid var(--warm);border-radius:12px;padding:12px;font-size:14px;font-family:'DM Sans',sans-serif;resize:none;min-height:80px;outline:none;margin-bottom:12px"></textarea>
-      <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-        <label style="cursor:pointer;display:flex;align-items:center;gap:6px;background:var(--cream);border:1.5px solid var(--warm);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--muted)">
-          📷 Attach Image
-          <input type="file" id="officialImgInput" accept="image/*" style="display:none" onchange="previewOfficialMedia(this,'image')">
-        </label>
-        <label style="cursor:pointer;display:flex;align-items:center;gap:6px;background:var(--cream);border:1.5px solid var(--warm);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--muted)">
-          🎬 Attach Video
-          <input type="file" id="officialVideoInput" accept="video/*" style="display:none" onchange="previewOfficialMedia(this,'video')">
-        </label>
-      </div>
-      <div id="officialMediaPreview" style="display:none;margin-bottom:12px;position:relative;display:inline-block"></div>
-      <div>
-        <button onclick="submitOfficialPost()" style="background:var(--amber);color:#fff;border:none;border-radius:20px;padding:10px 28px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif" id="officialPostBtn">
-          Post to Feed 🌸
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-card">
-    <div class="section-card-header">
-      <span class="section-card-title">🖼 Uploaded Media</span>
-      <span id="mediaCount" style="font-size:13px;color:var(--muted)"></span>
-    </div>
-    <div id="mediaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:4px 0 8px">
-      <div style="text-align:center;padding:24px;color:var(--muted);grid-column:1/-1">⏳ Loading media...</div>
-    </div>
-  </div>
-
-  <div class="section-card" style="margin-top:20px">
-    <div class="section-card-header">
-      <span class="section-card-title">📋 Official Posts</span>
-    </div>
-    <div id="officialPostsTable">
-      <div style="text-align:center;padding:24px;color:var(--muted)">⏳ Loading...</div>
-    </div>
-  </div>`;
-
-  // drag-drop style
-  const dz = document.getElementById('uploadDropzone');
-  dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor='var(--amber)'; });
-  dz.addEventListener('dragleave', () => { dz.style.borderColor='var(--warm)'; });
-  dz.addEventListener('drop', e => { e.preventDefault(); dz.style.borderColor='var(--warm)'; handleMediaFileDrop(e.dataTransfer.files); });
-
-  await loadMedia();
-  await loadOfficialPosts();
-}
-
-let officialMediaData = { img: null, video: null };
-
-function previewOfficialMedia(input, type) {
-  const f = input.files[0]; if(!f) return;
-  if(f.size > 30*1024*1024) { alert('File must be under 30MB'); input.value=''; return; }
-  const r = new FileReader();
-  r.onload = e => {
-    const data = e.target.result;
-    if(type==='image') { officialMediaData.img=data; officialMediaData.video=null; document.getElementById('officialVideoInput').value=''; }
-    else { officialMediaData.video=data; officialMediaData.img=null; document.getElementById('officialImgInput').value=''; }
-    const prev = document.getElementById('officialMediaPreview');
-    prev.style.display = 'inline-block';
-    prev.innerHTML = type==='image'
-      ? `<img src="${data}" style="max-width:200px;max-height:140px;border-radius:10px;object-fit:cover;display:block">
-         <button onclick="clearOfficialMedia()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:13px">×</button>`
-      : `<video src="${data}" style="max-width:220px;max-height:140px;border-radius:10px;display:block" controls></video>
-         <button onclick="clearOfficialMedia()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:13px">×</button>`;
-    prev.style.position='relative';
-  };
-  r.readAsDataURL(f);
-}
-function clearOfficialMedia(){officialMediaData={img:null,video:null};document.getElementById('officialMediaPreview').style.display='none';document.getElementById('officialMediaPreview').innerHTML='';document.getElementById('officialImgInput').value='';document.getElementById('officialVideoInput').value='';}
-
-async function submitOfficialPost() {
-  const txt = document.getElementById('officialPostText').value.trim();
-  if(!txt && !officialMediaData.img && !officialMediaData.video) { showToast('Add text or media','error'); return; }
-  const btn = document.getElementById('officialPostBtn');
-  btn.disabled=true; btn.textContent='Posting...';
-  try {
-    await sb('community_posts', { method:'POST', body:JSON.stringify({
-      author_email: 'admin@resinaurabypryia.com',
-      author_name: '✨ Resin Aura By Priya',
-      author_avatar: null,
-      text: txt||null,
-      image: officialMediaData.img||null,
-      video: officialMediaData.video||null,
-      likes:0, shares:0, comments_count:0,
-      is_official: true,
-      created_at: new Date().toISOString()
-    })});
-    document.getElementById('officialPostText').value='';
-    clearOfficialMedia();
-    showToast('Post published to community! 🌸');
-    await loadOfficialPosts();
-  } catch(e) { showToast('Error: '+e.message,'error'); }
-  finally { btn.disabled=false; btn.textContent='Post to Feed 🌸'; }
-}
-
-async function loadOfficialPosts() {
-  try {
-    officialPosts = await sb('community_posts?is_official=eq.true&order=created_at.desc&limit=30');
-    renderOfficialPosts();
-  } catch(e) { document.getElementById('officialPostsTable').innerHTML='<div style="text-align:center;padding:16px;color:var(--muted)">Could not load posts</div>'; }
-}
-
-function renderOfficialPosts() {
-  const el = document.getElementById('officialPostsTable');
-  if(!officialPosts.length) { el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">No official posts yet</div>'; return; }
-  el.innerHTML=`<div class="table-wrap"><table>
-    <thead><tr><th>Preview</th><th>Caption</th><th>Type</th><th>Likes</th><th>Comments</th><th>Date</th><th>Action</th></tr></thead>
-    <tbody>${officialPosts.map(p=>{
-      const date=new Date(p.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'});
-      const preview=p.video?`<video src="${p.video}" style="width:60px;height:44px;border-radius:6px;object-fit:cover"></video>`
-        :p.image?`<img src="${p.image}" style="width:60px;height:44px;border-radius:6px;object-fit:cover">`
-        :`<div style="width:60px;height:44px;background:var(--warm);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px">📝</div>`;
-      const type=p.video?'🎬 Video':p.image?'📷 Photo':'📝 Text';
-      const cap=p.text?p.text.substring(0,60)+(p.text.length>60?'...':''):'—';
-      return `<tr>
-        <td>${preview}</td>
-        <td style="font-size:13px;max-width:180px">${escAdm(cap)}</td>
-        <td style="font-size:12px">${type}</td>
-        <td style="text-align:center">${p.likes||0}</td>
-        <td style="text-align:center">${p.comments_count||0}</td>
-        <td style="font-size:12px;color:var(--muted)">${date}</td>
-        <td><button class="btn-delete" onclick="adminDeleteOfficialPost('${p.id}')">Delete</button></td>
-      </tr>`;
-    }).join('')}</tbody>
-  </table></div>`;
-}
-
-async function adminDeleteOfficialPost(id) {
-  if(!confirm('Delete this official post?')) return;
-  try {
-    await sb('community_posts?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'});
-    showToast('Post deleted');
-    await loadOfficialPosts();
-  } catch(e) { showToast('Error','error'); }
-}
-
-/* ── MEDIA LIBRARY ── */
-async function loadMedia() {
-  try {
-    mediaItems = await sb('community_media?order=created_at.desc');
-    renderMediaGrid();
-  } catch(e) {
-    // table might not exist yet — show empty state
-    mediaItems=[];
-    document.getElementById('mediaGrid').innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);grid-column:1/-1">No media yet. Upload your first file! 📁</div>';
-    document.getElementById('mediaCount').textContent='0 files';
-  }
-}
-
-function renderMediaGrid() {
-  const grid = document.getElementById('mediaGrid');
-  document.getElementById('mediaCount').textContent = mediaItems.length + ' files';
-  if(!mediaItems.length) {
-    grid.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);grid-column:1/-1">No media yet. Upload your first file! 📁</div>';
-    return;
-  }
-  grid.innerHTML = mediaItems.map(m => {
-    const isVideo = m.type==='video';
-    const isAudio = m.type==='audio';
-    const thumb = isVideo
-      ? `<video src="${m.url}" style="width:100%;height:120px;object-fit:cover;border-radius:10px 10px 0 0;display:block;background:#000"></video>`
-      : isAudio
-      ? `<div style="width:100%;height:120px;background:linear-gradient(135deg,var(--brown),var(--amber));border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-size:36px">🎵</div>`
-      : `<img src="${m.url}" style="width:100%;height:120px;object-fit:cover;border-radius:10px 10px 0 0;display:block">`;
-    return `<div style="background:#fff;border-radius:12px;border:1px solid var(--warm);overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.06)">
-      ${thumb}
-      <div style="padding:8px">
-        <div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px" title="${escAdm(m.name)}">${escAdm(m.name)}</div>
-        ${isAudio ? `<audio src="${m.url}" controls style="width:100%;height:28px;margin-bottom:6px"></audio>` : ''}
-        <div style="display:flex;gap:4px">
-          <button onclick="useMediaInPost('${m.url}','${m.type}')" style="flex:1;background:var(--amber-pale);color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:5px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif">Use in Post</button>
-          <button onclick="deleteMedia('${m.id}')" style="background:none;border:1px solid #eee;border-radius:8px;padding:5px 8px;font-size:13px;cursor:pointer;color:var(--muted)">🗑</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function useMediaInPost(url, type) {
-  // scroll up to official post section, pre-fill media
-  document.getElementById('officialPostText').scrollIntoView({behavior:'smooth',block:'center'});
-  if(type==='image') {
-    officialMediaData={img:url,video:null};
-    const prev=document.getElementById('officialMediaPreview');
-    prev.style.cssText='display:inline-block;position:relative';
-    prev.innerHTML=`<img src="${url}" style="max-width:200px;max-height:140px;border-radius:10px;object-fit:cover;display:block">
-      <button onclick="clearOfficialMedia()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:13px">×</button>`;
-  } else if(type==='video') {
-    officialMediaData={img:null,video:url};
-    const prev=document.getElementById('officialMediaPreview');
-    prev.style.cssText='display:inline-block;position:relative';
-    prev.innerHTML=`<video src="${url}" style="max-width:220px;max-height:140px;border-radius:10px;display:block" controls></video>
-      <button onclick="clearOfficialMedia()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:13px">×</button>`;
-  }
-  showToast('Media selected for post ✓','info');
-}
-
-async function handleMediaFileDrop(files) { await uploadFiles(files); }
-async function handleMediaUpload(input) { await uploadFiles(input.files); input.value=''; }
-
-async function uploadFiles(files) {
-  const prog = document.getElementById('uploadProgress');
-  const bar  = document.getElementById('uploadBar');
-  const stat = document.getElementById('uploadStatus');
-  prog.style.display='block'; bar.style.width='0%';
-  let done=0;
-  for (const f of files) {
-    if(f.size > 30*1024*1024) { showToast(f.name+' is over 30MB — skipped','error'); done++; continue; }
-    stat.textContent = `Uploading ${done+1}/${files.length}: ${f.name}`;
-    const type = f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : 'image';
-    const b64 = await readFileB64(f);
-    try {
-      await sb('community_media', { method:'POST', body:JSON.stringify({
-        name: f.name, type, url: b64, size: f.size, created_at: new Date().toISOString()
-      })});
-    } catch(e) { showToast('Upload failed: '+f.name,'error'); }
-    done++;
-    bar.style.width = Math.round(done/files.length*100)+'%';
-  }
-  stat.textContent = 'Done! ' + done + ' file(s) uploaded.';
-  setTimeout(()=>{ prog.style.display='none'; bar.style.width='0%'; },2000);
-  await loadMedia();
-}
-
-function readFileB64(file) {
-  return new Promise((res,rej)=>{ const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(file); });
-}
-
-async function deleteMedia(id) {
-  if(!confirm('Delete this file?')) return;
-  try{await sb('community_media?id=eq.'+id,{method:'DELETE',prefer:'return=minimal'});showToast('Deleted');await loadMedia();}
-  catch(e){showToast('Error','error');}
-}
-
-/* ══════════════════════════════
-   STORY ADMIN — full control
-══════════════════════════════ */
-let allAdminStories = [];
-
-// Override renderCommunityPage to include stories tab
-const _origRenderCommunity = renderCommunityPage;
-async function renderCommunityPage() {
-  const content = document.getElementById('communityContent');
-  content.innerHTML = `
-    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
-      <button class="btn-add" onclick="showCommunityTab('posts',this)" id="ctabPosts" style="background:var(--amber)">📝 Posts</button>
-      <button class="btn-add" onclick="showCommunityTab('stories',this)" id="ctabStories" style="background:var(--muted)">🌟 Stories</button>
-    </div>
-    <div id="communityTabContent"><div style="text-align:center;padding:40px;color:var(--muted)">⏳ Loading...</div></div>`;
-  showCommunityTab('posts', document.getElementById('ctabPosts'));
-}
-
-async function showCommunityTab(tab, btn) {
-  document.querySelectorAll('#communityContent .btn-add').forEach(b => b.style.background = 'var(--muted)');
-  if(btn) btn.style.background = 'var(--amber)';
-  const el = document.getElementById('communityTabContent');
-  if(tab === 'posts') await renderAdminPosts(el);
-  else await renderAdminStories(el);
-}
-
-async function renderAdminPosts(el) {
-  el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)">⏳ Loading posts...</div>';
-  try {
-    allCommunityPosts = await sb('community_posts?order=created_at.desc');
-    if(!allCommunityPosts.length) { el.innerHTML = '<div class="section-card"><div class="empty-state"><div class="icon">🌸</div><p>No posts yet</p></div></div>'; return; }
-    el.innerHTML = `<div class="section-card">
-      <div class="section-card-header">
-        <span class="section-card-title">Community Posts (${allCommunityPosts.length})</span>
-        <a href="../community.html" target="_blank" class="btn-add" style="text-decoration:none">🌸 Open Feed</a>
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Author</th><th>Post</th><th>Media</th><th>Likes</th><th>Comments</th><th>Date</th><th>Action</th></tr></thead>
-        <tbody>${renderCommunityRows()}</tbody>
-      </table></div></div>`;
-  } catch(e) { el.innerHTML = `<div class="section-card"><p style="color:var(--danger);padding:16px">${e.message}</p></div>`; }
-}
-
-async function renderAdminStories(el) {
-  el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)">⏳ Loading stories...</div>';
-  try {
-    allAdminStories = await sb('community_stories?order=created_at.desc&limit=100');
-    if(!allAdminStories.length) { el.innerHTML = '<div class="section-card"><div class="empty-state"><div class="icon">🌟</div><p>No stories yet</p></div></div>'; return; }
-
-    const now = new Date();
-    el.innerHTML = `<div class="section-card">
-      <div class="section-card-header">
-        <span class="section-card-title">All Stories (${allAdminStories.length})</span>
-        <span style="font-size:12px;color:var(--muted)">Admin can see all — users see only their own stats</span>
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Author</th><th>Preview</th><th>Type</th><th>❤️ Likes</th><th>💬 Comments</th><th>👁 Viewers</th><th>Posted</th><th>Expires</th><th>Action</th></tr></thead>
-        <tbody>${allAdminStories.map(st => {
-          const isExpired = new Date(st.expires_at) < now;
-          const date = new Date(st.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
-          const exp  = new Date(st.expires_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-          const preview = st.image
-            ? `<img src="${st.image}" style="width:52px;height:72px;object-fit:cover;border-radius:6px;cursor:pointer" onclick="adminViewImg('${st.image.replace(/'/g,"\\'")}'">`
-            : `<div style="width:52px;height:72px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:4px;color:#fff;background:linear-gradient(135deg,#5a3e2b,#c06c2d)">${escAdm((st.text||'').substring(0,30))}</div>`;
-          let viewers = []; try{ viewers=JSON.parse(st.viewers||'[]'); }catch(e){}
-          return `<tr style="${isExpired?'opacity:.5':''}">
-            <td>
-              <strong style="font-size:13px">${escAdm(st.author_name||'?')}</strong>
-              <div style="font-size:11px;color:var(--muted)">${escAdm(st.author_email||'')}</div>
-              ${isExpired?'<span style="font-size:10px;color:#e74c3c;font-weight:600">EXPIRED</span>':'<span style="font-size:10px;color:#27ae60;font-weight:600">ACTIVE</span>'}
-            </td>
-            <td>${preview}</td>
-            <td style="font-size:12px">${st.type==='text'?'✍️ Text':'📷 Photo'}</td>
-            <td style="text-align:center">
-              <strong>${st.likes||0}</strong>
-            </td>
-            <td style="text-align:center">
-              <button onclick="adminViewStoryComments('${st.id}')" style="background:none;border:none;color:var(--amber);cursor:pointer;font-size:13px;font-weight:600">view →</button>
-            </td>
-            <td style="text-align:center" id="sv-${st.id}">
-              <span style="color:var(--muted);font-size:12px">...</span>
-            </td>
-            <td style="font-size:11px;color:var(--muted)">${date}</td>
-            <td style="font-size:11px;color:${isExpired?'#e74c3c':'var(--muted)'}">${exp}</td>
-            <td><button class="btn-delete" onclick="adminDeleteStory('${st.id}')">Delete</button></td>
-          </tr>`;
-        }).join('')}</tbody>
-      </table></div></div>`;
-  } catch(e) { el.innerHTML = `<div class="section-card"><p style="color:var(--danger);padding:16px">${e.message}</p></div>`; }
-  // load viewer counts async
-  setTimeout(()=>loadAdminStoryViewerCounts(),100);
-}
-
-async function adminViewStoryComments(storyId) {
-  const modal = document.getElementById('orderModal');
-  const box   = document.getElementById('orderModalBox');
-  box.innerHTML = `<div class="modal-header"><h3>💬 Story Comments</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-    <div style="text-align:center;padding:16px;color:var(--muted)">⏳ Loading...</div>`;
-  modal.classList.add('show');
-  try {
-    const cs = await sb('story_comments?story_id=eq.'+storyId+'&order=created_at.asc');
-    if(!cs.length) { box.innerHTML += '<p style="text-align:center;color:var(--muted);padding:12px">No comments yet</p>'; return; }
-    const rows = cs.map(c => `
-      <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--warm)">
-        <div style="flex:1">
-          <strong style="font-size:13px">${escAdm(c.author_name||'User')}</strong>
-          <span style="font-size:11px;color:var(--muted);margin-left:6px">${escAdm(c.author_email||'')}</span>
-          <p style="font-size:13px;color:var(--text);margin:4px 0">${escAdm(c.text)}</p>
-          <span style="font-size:10px;color:var(--muted)">${new Date(c.created_at).toLocaleString('en-IN')}</span>
-        </div>
-        <button class="btn-delete" onclick="adminDeleteStoryComment('${c.id}','${storyId}')" style="align-self:flex-start;flex-shrink:0">Del</button>
-      </div>`).join('');
-    box.innerHTML = `<div class="modal-header"><h3>💬 Story Comments (${cs.length})</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>${rows}`;
-  } catch(e) { box.innerHTML += `<p style="color:var(--danger);padding:12px">${e.message}</p>`; }
-}
-
-async function adminDeleteStoryComment(cid, storyId) {
-  if(!confirm('Delete this comment?')) return;
-  try {
-    await sb('story_comments?id=eq.'+cid, {method:'DELETE', prefer:'return=minimal'});
-    showToast('Comment deleted');
-    await adminViewStoryComments(storyId);
-  } catch(e) { showToast('Error','error'); }
-}
-
-async function adminViewStoryViewers(storyId) {
-  const st = allAdminStories.find(s => s.id == storyId);
-  let viewers = []; try{ viewers=JSON.parse(st?.viewers||'[]'); }catch(e){}
-  const modal = document.getElementById('orderModal');
-  const box   = document.getElementById('orderModalBox');
-  box.innerHTML = `<div class="modal-header"><h3>👁 Story Viewers (${viewers.length})</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-    ${!viewers.length ? '<p style="text-align:center;color:var(--muted);padding:16px">No viewers yet</p>' :
-    viewers.map(v=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--warm)">
-      <div style="width:36px;height:36px;border-radius:50%;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--amber);overflow:hidden;flex-shrink:0">
-        ${v.avatar?`<img src="${v.avatar}" style="width:100%;height:100%;object-fit:cover">`:v.name?v.name[0].toUpperCase():'?'}
-      </div>
-      <div><div style="font-size:13px;font-weight:500">${escAdm(v.name||v.email)}</div>
-        <div style="font-size:11px;color:var(--muted)">${new Date(v.viewed_at).toLocaleString('en-IN')}</div></div>
-    </div>`).join('')}`;
-  modal.classList.add('show');
-}
-
-async function adminDeleteStory(id) {
-  if(!confirm('Delete this story?')) return;
-  try {
-    await sb('story_comments?story_id=eq.'+id, {method:'DELETE', prefer:'return=minimal'}).catch(()=>{});
-    await sb('community_stories?id=eq.'+id, {method:'DELETE', prefer:'return=minimal'});
-    showToast('Story deleted');
-    document.getElementById('ctabStories')?.click();
-    await renderAdminStories(document.getElementById('communityTabContent'));
-  } catch(e) { showToast('Error: '+e.message,'error'); }
-}
-
-/* ══════════════════════════════
-   ADMIN BROADCAST NOTIFICATIONS
-══════════════════════════════ */
-async function broadcastNotif(type, message, refId, refType){
-  // get all users and send notification to each
-  try {
-    const users = await sb('users?select=email');
-    const adminEmail = 'admin@resinaurabypryia.com';
-    for(const u of users){
-      if(!u.email || u.email === adminEmail) continue;
-      await sb('notifications', {method:'POST', body:JSON.stringify({
-        recipient_email: u.email,
-        type,
-        actor_name:   'Resin Aura By Priya ✨',
-        actor_avatar: null,
-        actor_email:  adminEmail,
-        ref_id:       refId || null,
-        ref_type:     refType || null,
-        message,
-        is_read:      false,
-        created_at:   new Date().toISOString(),
-      })});
-    }
-    showToast('Notification sent to all users ✓');
-  } catch(e){ showToast('Error: '+e.message, 'error'); }
-}
-
-// Called when admin adds a new product — auto-broadcast
-async function notifyNewProduct(productName, productId){
-  await broadcastNotif('new_product', `launched a new product: "${productName}" 🎨`, productId, 'product');
-}
-
-// Admin can manually send offer/news from Settings
-async function sendAdminBroadcast(){
-  const msg   = document.getElementById('broadcastMsg')?.value.trim();
-  const type  = document.getElementById('broadcastType')?.value || 'admin_news';
-  if(!msg){ showToast('Enter a message','error'); return; }
-  await broadcastNotif(type, msg, null, null);
-  if(document.getElementById('broadcastMsg')) document.getElementById('broadcastMsg').value = '';
-}
-
-// Render broadcast section inside settings or a dedicated tab
-function renderBroadcastPanel(){
-  return `<div class="section-card" style="margin-top:20px">
-    <div class="section-card-header"><span class="section-card-title">📢 Send Notification to All Users</span></div>
-    <div style="padding:4px 0 12px">
-      <select id="broadcastType" style="width:100%;border:1.5px solid var(--warm);border-radius:10px;padding:10px;font-size:13px;font-family:'DM Sans',sans-serif;margin-bottom:10px;outline:none">
-        <option value="admin_news">📢 General News / Announcement</option>
-        <option value="offer">🏷️ Offer / Discount</option>
-        <option value="new_product">🎨 New Product Launch</option>
-      </select>
-      <textarea id="broadcastMsg" placeholder="e.g. 20% off on all resin items this weekend! 🎉" maxlength="200"
-        style="width:100%;border:1.5px solid var(--warm);border-radius:10px;padding:10px;font-size:14px;font-family:'DM Sans',sans-serif;resize:none;min-height:80px;outline:none;margin-bottom:10px"></textarea>
-      <button onclick="sendAdminBroadcast()" style="background:var(--amber);color:#fff;border:none;border-radius:20px;padding:10px 28px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
-        Send to All Users 📢
-      </button>
-    </div>
-  </div>`;
-}
-
-// Patch renderSettingsPage to include broadcast
-const _origSettings = typeof renderSettingsPage !== 'undefined' ? renderSettingsPage : null;
-if(_origSettings){
-  window.renderSettingsPage = async function(){
-    await _origSettings();
-    const sc = document.getElementById('settingsContent');
-    if(sc) sc.insertAdjacentHTML('beforeend', renderBroadcastPanel());
-  };
-}
-
-
-/* ══════════════════════════════
-   STORY VIEWERS — from story_viewers table
-══════════════════════════════ */
-async function loadAdminStoryViewerCounts(){
-  // load viewer counts for all stories in table
-  const cells=document.querySelectorAll('[id^="sv-"]');
-  for(const cell of cells){
-    const storyId=cell.id.replace('sv-','');
-    try{
-      const res=await sb('story_viewers?story_id=eq.'+storyId+'&select=id,viewer_name,viewer_email,viewer_avatar,viewed_at');
-      const count=res?res.length:0;
-      cell.innerHTML=`<strong>${count}</strong>
-        ${count>0?`<button onclick="adminViewStoryViewersNew('${storyId}')" style="background:none;border:none;color:var(--amber);cursor:pointer;font-size:11px;display:block;margin:2px auto">view →</button>`:''}`;
-    }catch(e){ cell.innerHTML='<span style="color:var(--muted)">-</span>'; }
-  }
-}
-
-async function adminViewStoryViewersNew(storyId){
-  const modal=document.getElementById('orderModal');
-  const box=document.getElementById('orderModalBox');
-  box.innerHTML=`<div class="modal-header"><h3>👁 Story Viewers</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-    <div style="text-align:center;padding:16px;color:var(--muted)">⏳ Loading...</div>`;
-  modal.classList.add('show');
-  try{
-    const viewers=await sb('story_viewers?story_id=eq.'+storyId+'&order=viewed_at.asc');
-    if(!viewers||!viewers.length){
-      box.innerHTML=`<div class="modal-header"><h3>👁 Story Viewers (0)</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-        <p style="text-align:center;color:var(--muted);padding:20px">No viewers yet</p>`;
-      return;
-    }
-    box.innerHTML=`<div class="modal-header"><h3>👁 Story Viewers (${viewers.length})</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>`+
-    viewers.map(v=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--warm)">
-      <div style="width:36px;height:36px;border-radius:50%;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--amber);overflow:hidden;flex-shrink:0">
-        ${v.viewer_avatar?`<img src="${v.viewer_avatar}" style="width:100%;height:100%;object-fit:cover">`:v.viewer_name?v.viewer_name[0].toUpperCase():'?'}
-      </div>
-      <div>
-        <div style="font-size:13px;font-weight:500">${escAdm(v.viewer_name||'?')}</div>
-        <div style="font-size:11px;color:var(--muted)">${escAdm(v.viewer_email||'')}</div>
-        <div style="font-size:10px;color:var(--muted)">${new Date(v.viewed_at).toLocaleString('en-IN')}</div>
-      </div>
-    </div>`).join('');
-  }catch(e){
-    box.innerHTML=`<div class="modal-header"><h3>👁 Story Viewers</h3><button class="btn-close" onclick="closeOrderModal()">×</button></div>
-      <p style="color:var(--danger);padding:16px">${e.message}</p>`;
-  }
-}
-
-/* ══════════════════════════════
-   GAMES MANAGEMENT ADMIN
-══════════════════════════════ */
-async function renderGamesPage(){
-  const el=document.getElementById('gamesContent');
-  if(!el) return;
-  
-  // Load current prizes
-  let prizes=[];
-  try{ prizes=await sb('game_prizes?order=id.asc'); }catch(e){}
-  
-  const defaultPrizes=[
-    {label:'5% OFF',weight:30,type:'coupon',value:'RESIN5',emoji:'🎁',active:true},
-    {label:'10% OFF',weight:20,type:'coupon',value:'RESIN10',emoji:'🎊',active:true},
-    {label:'Free Ship',weight:15,type:'coupon',value:'FREESHIP',emoji:'🚚',active:true},
-    {label:'Try Again',weight:25,type:'none',value:'',emoji:'😅',active:true},
-    {label:'15% OFF',weight:8,type:'coupon',value:'RESIN15',emoji:'💎',active:true},
-    {label:'20% OFF',weight:2,type:'coupon',value:'RESIN20',emoji:'🏆',active:true},
-  ];
-
-  el.innerHTML=`
-  <div class="section-card" style="margin-bottom:20px">
-    <div class="section-card-header">
-      <span class="section-card-title">🎯 Spin & Scratch Prizes</span>
-      <button class="btn-add" onclick="saveGamePrizes()">Save Changes</button>
-    </div>
-    <p style="font-size:13px;color:var(--muted);padding:0 0 12px">Control what prizes appear on the Spin wheel and Scratch cards. Toggle active/inactive anytime.</p>
-    <div id="prizesTable">
-      <table>
-        <thead><tr><th>Emoji</th><th>Label</th><th>Type</th><th>Coupon Code</th><th>Weight</th><th>Active</th></tr></thead>
-        <tbody id="prizesTbody">
-          ${(prizes.length?prizes:defaultPrizes).map((p,i)=>`
-          <tr id="prow-${i}">
-            <td><input type="text" value="${escAdm(p.emoji||'🎁')}" id="pEmoji-${i}" style="width:44px;text-align:center;border:1px solid var(--warm);border-radius:6px;padding:4px"></td>
-            <td><input type="text" value="${escAdm(p.label||'')}" id="pLabel-${i}" style="width:90px;border:1px solid var(--warm);border-radius:6px;padding:4px;font-size:13px"></td>
-            <td>
-              <select id="pType-${i}" style="border:1px solid var(--warm);border-radius:6px;padding:4px;font-size:12px">
-                <option value="coupon" ${p.type==='coupon'?'selected':''}>Coupon</option>
-                <option value="none" ${p.type==='none'?'selected':''}>No Prize</option>
-              </select>
-            </td>
-            <td><input type="text" value="${escAdm(p.value||p.code||'')}" id="pValue-${i}" placeholder="e.g. RESIN10" style="width:90px;border:1px solid var(--warm);border-radius:6px;padding:4px;font-size:12px;font-family:monospace"></td>
-            <td><input type="number" value="${p.weight||10}" id="pWeight-${i}" min="1" max="100" style="width:50px;border:1px solid var(--warm);border-radius:6px;padding:4px;text-align:center"></td>
-            <td style="text-align:center">
-              <label style="cursor:pointer">
-                <input type="checkbox" id="pActive-${i}" ${p.active!==false?'checked':''} style="width:16px;height:16px;cursor:pointer">
-              </label>
-            </td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
-    <div style="margin-top:12px">
-      <button onclick="addPrizeRow()" style="background:none;border:1.5px dashed var(--warm);border-radius:10px;padding:8px 16px;font-size:13px;color:var(--muted);cursor:pointer">+ Add Prize</button>
-    </div>
-  </div>
-
-  <div class="section-card" style="margin-bottom:20px">
-    <div class="section-card-header">
-      <span class="section-card-title">📊 Game Scores</span>
-    </div>
-    <div id="gameScoresTable"><div style="text-align:center;padding:20px;color:var(--muted)">⏳ Loading...</div></div>
-  </div>`;
-
-  loadGameScores();
-}
-
-let prizeRowCount=6;
-function addPrizeRow(){
-  const i=prizeRowCount++;
-  const tbody=document.getElementById('prizesTbody');
-  const tr=document.createElement('tr');tr.id='prow-'+i;
-  tr.innerHTML=`
-    <td><input type="text" value="🎁" id="pEmoji-${i}" style="width:44px;text-align:center;border:1px solid var(--warm);border-radius:6px;padding:4px"></td>
-    <td><input type="text" value="New Prize" id="pLabel-${i}" style="width:90px;border:1px solid var(--warm);border-radius:6px;padding:4px;font-size:13px"></td>
-    <td><select id="pType-${i}" style="border:1px solid var(--warm);border-radius:6px;padding:4px;font-size:12px"><option value="coupon">Coupon</option><option value="none">No Prize</option></select></td>
-    <td><input type="text" value="" id="pValue-${i}" placeholder="COUPON" style="width:90px;border:1px solid var(--warm);border-radius:6px;padding:4px;font-size:12px;font-family:monospace"></td>
-    <td><input type="number" value="10" id="pWeight-${i}" min="1" max="100" style="width:50px;border:1px solid var(--warm);border-radius:6px;padding:4px;text-align:center"></td>
-    <td style="text-align:center"><input type="checkbox" id="pActive-${i}" checked style="width:16px;height:16px"></td>`;
-  tbody.appendChild(tr);
-}
-
-async function saveGamePrizes(){
-  const prizes=[];
-  for(let i=0;i<prizeRowCount;i++){
-    const el=document.getElementById('prow-'+i);
-    if(!el) continue;
-    prizes.push({
-      emoji:document.getElementById('pEmoji-'+i)?.value||'🎁',
-      label:document.getElementById('pLabel-'+i)?.value||'Prize',
-      type:document.getElementById('pType-'+i)?.value||'none',
-      value:document.getElementById('pValue-'+i)?.value||'',
-      weight:parseInt(document.getElementById('pWeight-'+i)?.value||'10'),
-      active:document.getElementById('pActive-'+i)?.checked??true,
-    });
-  }
-  try{
-    // delete all and reinsert
-    await sb('game_prizes?id=gt.0',{method:'DELETE',prefer:'return=minimal'}).catch(()=>{});
-    for(const p of prizes){
-      await sb('game_prizes',{method:'POST',body:JSON.stringify(p)});
-    }
-    showToast('Prizes saved! ✓');
-  }catch(e){showToast('Error saving: '+e.message,'error');}
-}
-
-async function loadGameScores(){
-  const el=document.getElementById('gameScoresTable');if(!el)return;
-  try{
-    const scores=await sb('game_scores?order=created_at.desc&limit=50');
-    if(!scores?.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">No scores yet</div>';return;}
-    const gameNames={spin:'🎯 Spin',scratch:'🎰 Scratch',catch:'🪣 Catch',quiz:'🔤 Quiz',colormix:'🎨 Color'};
-    el.innerHTML=`<div class="table-wrap"><table>
-      <thead><tr><th>Player</th><th>Game</th><th>Score</th><th>Date</th></tr></thead>
-      <tbody>${scores.map(s=>`<tr>
-        <td><strong style="font-size:13px">${escAdm(s.player_name)}</strong><div style="font-size:11px;color:var(--muted)">${escAdm(s.player_email||'Guest')}</div></td>
-        <td>${gameNames[s.game]||s.game}</td>
-        <td><strong style="color:var(--amber)">${s.score}</strong></td>
-        <td style="font-size:11px;color:var(--muted)">${new Date(s.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
-      </tr>`).join('')}
-      </tbody></table></div>`;
-  }catch(e){el.innerHTML=`<div style="color:var(--danger);padding:16px">${e.message}</div>`;}
-}
+/* ══════════ boot ══════════ */
+$('productModal').addEventListener('click', function (e) { if (e.target === this) closeProductModal(); });
+$('orderModal').addEventListener('click', function (e) { if (e.target === this) closeOrderModal(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeProductModal(); closeOrderModal(); closeSidebar(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('nav-item') && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && getAdminSess()) checkNewOrders(); });

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a3e2b">
 <title>Admin — Resin Aura By Priya</title>
 <link rel="stylesheet" href="css/admin.css">
 </head>
@@ -13,10 +15,9 @@
     <div class="login-logo">🎨 Admin Panel</div>
     <div class="login-sub">Resin Aura By Priya</div>
     <div class="login-err" id="loginErr">Incorrect ID or password</div>
-    <div class="form-group"><label>Admin ID</label><input type="text" id="adminId" placeholder="Admin ID" autocomplete="off"></div>
-    <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="Password"></div>
-    <button class="btn-primary" onclick="doAdminLogin()">Login to Admin</button>
-   <!-- <p style="text-align:center;margin-top:14px;font-size:12px;color:var(--muted)">Default: ID = <strong>admin</strong> | Pass = <strong>resign123</strong></p> -- IGNORE -->
+    <div class="form-group"><label>Admin ID</label><input type="text" id="adminId" placeholder="Admin ID" autocomplete="username" autocapitalize="off"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn-primary" id="loginBtn" onclick="doAdminLogin()">Login to Admin</button>
   </div>
 </div>
 
@@ -25,23 +26,27 @@
   <div class="sidebar" id="sidebar">
     <div class="sidebar-logo"><div class="s-title">Resin Aura By Priya Chakraborty</div><div class="s-sub">Admin Dashboard</div></div>
     <div class="nav-section">Main</div>
-    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-item active" data-page="dashboard" role="button" tabindex="0" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-item" data-page="traffic" role="button" tabindex="0" onclick="showPage('traffic',this)"><span class="nav-icon">📈</span>Traffic</div>
     <div class="nav-section">Store</div>
-    <div class="nav-item" onclick="showPage('products',this)"><span class="nav-icon">📦</span>Products</div>
-    <div class="nav-item" onclick="showPage('orders',this)"><span class="nav-icon">🛍</span>Orders<span class="nav-badge" id="pendingBadge">0</span></div>
-    <div class="nav-item" onclick="showPage('reviews',this)"><span class="nav-icon">⭐</span>Reviews</div>
-    <div class="nav-item" onclick="showPage('community',this)"><span class="nav-icon">🌸</span>Community<span class="nav-badge" id="communityBadge" style="display:none">!</span></div>
-    <div class="nav-item" onclick="showPage('media',this)"><span class="nav-icon">🗂</span>Media Library</div>
-    <div class="nav-item" onclick="showPage('games',this)"><span class="nav-icon">🎮</span>Games</div>
+    <div class="nav-item" data-page="products" role="button" tabindex="0" onclick="showPage('products',this)"><span class="nav-icon">📦</span>Products</div>
+    <div class="nav-item" data-page="orders" role="button" tabindex="0" onclick="showPage('orders',this)"><span class="nav-icon">🛍</span>Orders<span class="nav-badge" id="pendingBadge" style="display:none">0</span></div>
+    <div class="nav-item" data-page="coupons" role="button" tabindex="0" onclick="showPage('coupons',this)"><span class="nav-icon">🏷️</span>Coupons &amp; Offers</div>
+    <div class="nav-item" data-page="reviews" role="button" tabindex="0" onclick="showPage('reviews',this)"><span class="nav-icon">⭐</span>Reviews</div>
+    <div class="nav-section">Community</div>
+    <div class="nav-item" data-page="community" role="button" tabindex="0" onclick="showPage('community',this)"><span class="nav-icon">🌸</span>Feed &amp; Stories</div>
+    <div class="nav-item" data-page="media" role="button" tabindex="0" onclick="showPage('media',this)"><span class="nav-icon">🗂</span>Media &amp; Posting</div>
+    <div class="nav-item" data-page="games" role="button" tabindex="0" onclick="showPage('games',this)"><span class="nav-icon">🎮</span>Games</div>
     <div class="nav-section">Settings</div>
-    <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span>Settings</div>
+    <div class="nav-item" data-page="settings" role="button" tabindex="0" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span>Settings &amp; Payments</div>
+    <a class="nav-item" href="../index.html" target="_blank" rel="noopener" style="text-decoration:none"><span class="nav-icon">🌐</span>View shop ↗</a>
     <div class="sidebar-bottom" onclick="adminLogout()"><span>🚪</span>Logout</div>
   </div>
 
   <div class="main">
     <div class="topbar">
       <div style="display:flex;align-items:center;gap:12px">
-        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
         <span class="topbar-title" id="topbarTitle">Dashboard</span>
       </div>
       <span class="admin-badge">Admin</span>
@@ -52,7 +57,7 @@
       <div class="section-card">
         <div class="section-card-header">
           <span class="section-card-title">Recent Orders</span>
-          <button class="btn-add" onclick="showPage('orders',document.querySelectorAll('.nav-item')[3])">View All</button>
+          <button class="btn-add" onclick="showPage('orders')">View All</button>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentBody"></tbody></table></div>
       </div>
@@ -67,6 +72,7 @@
             <button class="btn-add" onclick="openProductModal()">+ Add Product</button>
           </div>
         </div>
+        <div id="optimizeNote" style="font-size:13px;margin-bottom:10px"></div>
         <div class="table-wrap"><table><thead><tr><th>Image</th><th>Name</th><th>Base Price</th><th>Variants</th><th>Category</th><th>Actions</th></tr></thead><tbody id="productBody"></tbody></table></div>
       </div>
     </div>
@@ -74,14 +80,15 @@
     <div class="page" id="page-orders">
       <div class="section-card">
         <div class="section-card-header">
-          <span class="section-card-title">All Orders</span>
+          <span class="section-card-title">All Orders <small id="orderCount" style="font-weight:400;color:var(--muted);font-size:12px"></small></span>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input type="text" class="table-search" placeholder="Search name/phone..." id="oSearch" oninput="renderOrderTable()">
-            <select class="table-search" id="statusFilter" onchange="renderOrderTable()">
+            <input type="text" class="table-search" placeholder="Search name / phone / ID…" id="oSearch" oninput="renderOrderTable(true)">
+            <button class="btn-add" onclick="exportOrdersCSV()" style="background:var(--brown)">⬇ CSV</button>
+            <select class="table-search" id="statusFilter" onchange="renderOrderTable(true)">
               <option value="">All Status</option>
               <option>Pending</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option>
             </select>
-            <select class="table-search" id="payFilter" onchange="renderOrderTable()">
+            <select class="table-search" id="payFilter" onchange="renderOrderTable(true)">
               <option value="">All Payments</option>
               <option value="verify">Needs Verification</option>
               <option value="paid">Paid</option>
@@ -99,6 +106,9 @@
         <div class="table-wrap"><table><thead><tr><th>Photo</th><th>Customer</th><th>Rating</th><th>Review</th><th>Status</th><th>Actions</th></tr></thead><tbody id="reviewBody"></tbody></table></div>
       </div>
     </div>
+
+    <div class="page" id="page-coupons"><div id="couponsContent"></div></div>
+    <div class="page" id="page-traffic"><div id="trafficContent"></div></div>
 
     <!-- Settings rendered by JS -->
     <div class="page" id="page-settings">
@@ -125,7 +135,7 @@
 <!-- PRODUCT MODAL -->
 <div class="modal-overlay" id="productModal">
   <div class="modal-box">
-    <div class="modal-header"><h3 id="productModalTitle">Add Product</h3><button class="btn-close" onclick="closeProductModal()">×</button></div>
+    <div class="modal-header"><h3 id="productModalTitle">Add Product</h3><button class="btn-close" onclick="closeProductModal()" aria-label="Close">×</button></div>
     <div class="form-group"><label>Product Name *</label><input type="text" id="pName" placeholder="e.g. Resin Wall Clock"></div>
     <div class="form-group"><label>Base Price (₹) *</label><input type="number" id="pPrice" placeholder="Used when no variants set" min="0"></div>
     <div class="form-group">
@@ -143,18 +153,22 @@
       <label>Product Image</label>
       <div class="upload-area"><input type="file" id="pImage" accept="image/*" onchange="previewImg(this)"><div class="u-icon">📷</div><p style="font-size:13px;color:var(--muted)">Click to upload</p></div>
       <img class="img-preview" id="imgPreview" alt="Preview">
+      <div id="imgInfo" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
     </div>
+    <label id="notifyRow" style="display:none;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="pNotify" checked> 🔔 Tell all members about this new product</label>
     <div class="modal-actions">
       <button class="btn-cancel-m" onclick="closeProductModal()">Cancel</button>
-      <button class="btn-save" onclick="saveProduct()">Save Product</button>
+      <button class="btn-save" id="saveProductBtn" onclick="saveProduct()">Save Product</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="orderModal"><div class="modal-box" id="orderModalBox"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../js/supabase.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/admin-community.js"></script>
+<script>checkAdminSession();</script>
 </body>
 </html>
